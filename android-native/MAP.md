@@ -7,8 +7,8 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `MainActivity.kt` (138) Volume keys drive Stone's own overlay;
 
 ## app/automation
-- `ApiMode.kt` (98) Stone's Modo MCP, run by Arka (same developer, through [HubLinkProvider]):
-- `HubLink.kt` (80) How Arka runs Stone's Modo MCP.
+- `ApiMode.kt` (100) Stone's Modo MCP, run by Arka (same developer, through [HubLinkProvider]):
+- `HubLink.kt` (84) How Arka runs Stone's Modo MCP.
 
 ## app/automation/actions
 - `AutomationHost.kt` (71) What the running app offers to automation.
@@ -43,8 +43,9 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `RelayGuard.kt` (84) Safety rules for requests that arrive through the internet relay.
 
 ## app/automation/server
+- `AccessLog.kt` (61) Who tried to use Stone Video's Modo MCP, so the person can see it in Arka › MCP › «Puertos y accesos».
 - `McpHttp.kt` (119) One parsed HTTP/1.1 request;
-- `McpServer.kt` (354) Model Context Protocol server exposing [StoneAutomation] actions as tools.
+- `McpServer.kt` (366) Model Context Protocol server exposing [StoneAutomation] actions as tools.
 - `ServerMetrics.kt` (87) What the MCP server and the relay link actually do, since Stone started, to measure before optimising:
 
 ## app/data/library

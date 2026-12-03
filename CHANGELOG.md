@@ -1,5 +1,12 @@
 # Cambios de Stone Video
 
+## 0.7.0 (versionCode 11)
+- **Solo el hub:** el Modo MCP (puerto 8766, solo en el teléfono) responde únicamente a lo que llega por el relay, es
+  decir, al hub. Otra app del teléfono que llame directo recibe «no permitido», aunque tenga un token.
+- **Historial de accesos del Modo MCP:** quién intentó usar Stone Video (dirección, respuesta y herramienta; nunca el
+  token ni los argumentos), las últimas 200, solo en el teléfono. Se ve en Arka › MCP › Puertos, con aviso si alguien
+  insiste.
+
 ## 0.6.0 (versionCode 10)
 - **El Modo MCP lo controla Arka**: se quita la pantalla «Modo MCP» (Activar MCP, Redireccionar a Hub, Crear token, tokens,
   Actividad y Analítica). Activarlo, permitirlo en local para Lucía y crear tokens se hace en **Arka › MCP**; Ajustes ›

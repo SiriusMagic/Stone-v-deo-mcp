@@ -62,6 +62,7 @@ object ApiMode {
             if (store.look(old, "").isNotEmpty()) store.setLook(old, "")
         ApiTokens.load(store)
         ActivityLog.attach(store)
+        context?.let(com.zirakusa.stone.nativeapp.automation.server.AccessLog::init)
         device = store.look("api.device", "").ifBlank { newToken(10).also { store.setLook("api.device", it) } }
         // Stored encrypted with a Keystore key; values from older versions are re-sealed here.
         val storedRelay = store.look("api.relaySecret", "")
@@ -77,6 +78,7 @@ object ApiMode {
     fun permits(action: StoneAction, access: AccessMode = AccessMode.FULL): Boolean = access.permits(action.risk)
 
     private fun apply() {
+        McpServer.hubOnly = remote   // the port only runs for the hub: never for another app on the phone
         running = if (remote) McpServer.start(ApiTokens.served(), port) else { McpServer.stop(); false }
         if (remote && running && relayAvailable) {
             if (relay == null) relay = RelayClient(relayUrl, device, relaySecret, { port }, connectivity) { relayState = it }.also { it.start() }
