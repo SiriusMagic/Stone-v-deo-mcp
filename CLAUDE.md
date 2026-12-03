@@ -8,3 +8,4 @@
 - Id propio `com.zirakusa.stone.video`: se instala junto a Stone sin tocar sus datos. No lo cambies.
 - Reglas de Shorts y MV: `core/.../VideoKind.kt` (puras, con pruebas).
 - Firma: la de depuración del entorno, igual que Stone, Luma y Gateway Hub.
+- Cada función nueva llega con **su herramienta MCP y su intención en Arka** (o el motivo de no tenerla), y se anota en el mapa: `laucher-mcp/MCP-MAPA.md` (`FAMILIA.md` §13; `python3 tools/mcp_map.py`).
