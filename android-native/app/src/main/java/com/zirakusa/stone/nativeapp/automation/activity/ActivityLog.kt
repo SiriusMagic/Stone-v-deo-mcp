@@ -19,7 +19,10 @@ internal object ActivityLog {
     private var store: StoneSettingsStore? = null
     private var lastSaved = 0L
 
-    fun attach(store: StoneSettingsStore) {
+    /** From the IPC provider, which may run before the app's screen: loads the saved history once. */
+    @Synchronized fun attachOnce(store: StoneSettingsStore) { if (this.store == null) attach(store) }
+
+    @Synchronized fun attach(store: StoneSettingsStore) {
         this.store = store
         StoneAutomation.loadHistory(parse(store.look(KEY, "[]")))
     }

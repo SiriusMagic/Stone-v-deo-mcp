@@ -1,28 +1,24 @@
 # Arquitectura de Stone Video
 
 > Copia de Stone 1.7.23 dedicada a video. Lo propio de esta app: `core/VideoKind.kt` (Shorts y MV),
-> `feature/library/components/LibraryTabs.kt` (pestañas) y el ancho/alto en el escaneo. El relay es el de Stone.
+> `feature/library/components/LibraryTabs.kt` (pestañas) y el ancho/alto en el escaneo. Servidor MCP `stone-video`.
 
-Stone es una app de música y video para Android (Kotlin) con un **servidor MCP** dentro del
-teléfono, para que Claude, ChatGPT y otros agentes la controlen, y un **relay** en Cloudflare que
-le da un enlace público cifrado. Está organizada como un **monorepo modular**: cada parte vive en
+Stone Video es una app de video y música para Android (Kotlin). Sus herramientas MCP solo llegan a **Arka (Gateway
+Hub)** por **IPC nativo de Android firmado** (`FAMILIA.md` §3 del repo de Inicio): sin servidor, puerto, relay, enlace
+público ni tokens. Está organizada como un **monorepo modular**: cada parte vive en
 su carpeta, no se mezclan entre sí y comparten la lógica común.
 
 Detalle de cada carpeta de la app: [`android-native/ARQUITECTURA.md`](android-native/ARQUITECTURA.md).
 Mapa archivo por archivo: [`android-native/MAP.md`](android-native/MAP.md).
 
 ```text
-Stone/
+stone-video/
 ├── ARQUITECTURA.md                 # Este árbol
 ├── README.md · CHANGELOG.md
 ├── docs/                           # Documentación, planes y migración a Kotlin
 │
-├── (relay: se usa el de Stone)      # Enlace público https://…/d/<teléfono>/mcp
-│   ├── src/index.js                # Reenvía cada petición al teléfono por un WebSocket saliente
-│   └── wrangler.toml               # Sin secretos: el relay no guarda tokens, solo el hash del teléfono
-│
 └── android-native/                 # App Android
-    ├── core/                       # 🧠 Lógica pura compartida, sin Android (letras, Song, diseño)
+    ├── core/                       # 🧠 Lógica pura compartida, sin Android (letras, Song, diseño, HubSession)
     │
     └── app/src/
         ├── main/java/…/nativeapp/
@@ -35,7 +31,7 @@ Stone/
         │   │   └── diagnostics/
         │   │
         │   ├── data/               # 💾 Datos (lo usan la interfaz y el MCP)
-        │   │   ├── persistence/    # Base de datos, ajustes, SecretBox (cifrado con Keystore)
+        │   │   ├── persistence/    # Base de datos, ajustes
         │   │   └── library/
         │   │       ├── scan/       # Encontrar canciones y videos
         │   │       ├── user/       # Playlists, favoritos, papelera
@@ -45,18 +41,17 @@ Stone/
         │   │       ├── web/        # Ritmo de peticiones a internet
         │   │       └── notifications/
         │   │
-        │   ├── automation/         # 🤖 Servidor MCP, aislado del resto
-        │   │   ├── ApiMode.kt      # Lo único que la interfaz necesita conocer
-        │   │   ├── server/         # HTTP + MCP en 127.0.0.1 (punto de entrada)
+        │   ├── automation/         # 🤖 Herramientas MCP, aisladas del resto
+        │   │   ├── ipc/            # Canal de Arka: HubIpc (interruptor, firma, historial; copia de familia › hub),
+        │   │   │                   # StoneMcp (JSON-RPC) y HubLinkProvider (content://<id>.hublink)
         │   │   ├── actions/        # Tools que ve la IA (library_search, playlist_create…)
-        │   │   ├── auth/           # Tokens, permisos (lectura / escritura / total), límite de intentos
-        │   │   ├── relay/          # Cliente del relay
-        │   │   └── activity/       # Registro y estadísticas de llamadas
+        │   │   ├── auth/           # Permisos (lectura / escritura / total) y AuthContext por llamada
+        │   │   └── activity/       # Registro de llamadas (stone_activity)
         │   │
         │   ├── feature/            # 🧩 Funciones visibles, una carpeta cada una
         │   │   ├── library/        # Biblioteca (components/, video/)
         │   │   ├── player/         # Reproductor (lyrics/, sheets/, tags/, video/)
-        │   │   ├── settings/       # Ajustes (api/, look/, feedback/)
+        │   │   ├── settings/       # Ajustes (look/, feedback/, HubIpcSettings: Conexión IPC con Gateway Hub)
         │   │   └── onboarding/
         │   │
         │   └── ui/                 # 🎨 Armazón visual compartido (theme/, components/, system/)
@@ -68,31 +63,26 @@ Stone/
 ## Cómo encajan las piezas
 
 ```text
-Claude / ChatGPT ──https──▶ relay/ ◀──wss── automation/relay ──▶ automation/server
-                                                                       │ token + permisos
-Interfaz (feature/, ui/) ──────────────────────────────▶ automation/actions
+Arka ──IPC firmado (HMAC)──▶ automation/ipc ──▶ automation/actions
+                                                        ▲
+Interfaz (feature/, ui/) ───────────────────────────────┘
             │                                                          │
             └──────────────▶ playback/  ·  data/  ·  core/ ◀───────────┘
 ```
 
 - **`playback/`, `data/` y `core/` alimentan a los dos mundos.** La interfaz y las tools del MCP
   usan el mismo código para reproducir, buscar o editar, así que nada se escribe dos veces.
-- **`automation/` está aislado.** La interfaz solo habla con `ApiMode`. Se puede cambiar el
-  servidor MCP sin tocar las pantallas.
+- **`automation/` está aislado.** La interfaz solo conoce `HubIpc` (el interruptor y el historial).
 - **Lo nuevo va en `feature/<nombre>/`.** Por ejemplo, un identificador de canciones tendría su
   carpeta propia; si su lógica la necesita también el MCP, esa lógica va en `data/` o `playback/`.
 - **Las dependencias van en una sola dirección:** `feature` → `playback` / `data` / `automation` → `core`.
 
-## Secretos
+## Seguridad del canal
 
-- **Ningún token ni clave está en el código ni en Git.** Los tokens se crean en el teléfono, se
-  guardan cifrados con el Android Keystore y se comparan en tiempo constante.
-- **El relay no guarda tokens**, así que no necesita `wrangler secret`: quien comprueba el token es
-  el teléfono.
+- **Sin puertos ni enlace público:** nada escucha en la red; solo Arka llega, por `content://<id>.hublink`.
+- **Cerraduras, todas necesarias:** permiso de firma `com.zirakusa.gatewayhub.permission.LINK`; quien llama es el
+  paquete oficial de Arka con la misma firma; el interruptor de Ajustes (apagado de fábrica); y, desde que Arka abre
+  sesión, cada petición y respuesta firmadas (HMAC-SHA256, clave por sesión solo en memoria, ventana de 60 s, sin
+  nonces repetidos).
+- **Historial** (`HubLog`): cuándo, quién, resultado, herramienta y ms; nunca argumentos ni respuestas.
 - **Archivos ignorados por Git:** `.env`, `local.properties`, `*.keystore` y `*.jks`.
-- **Menor privilegio:** cada agente recibe su propio token, en modo lectura, escritura o total,
-  con fecha de caducidad y con las tools que no deba usar desactivadas.
-- **Mejor en la cabecera:** `Authorization: Bearer …`. El token dentro del enlace (`?token=`) solo
-  existe porque algunos conectores aceptan nada más que una URL.
-- **Si un token se filtra:** Ajustes › Modo MCP › el token › **Rotar** (mismo agente, enlace nuevo)
-  o **Revocar** (deja de funcionar al instante).
