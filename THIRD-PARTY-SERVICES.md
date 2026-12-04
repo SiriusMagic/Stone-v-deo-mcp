@@ -1,8 +1,8 @@
 # Servicios de terceros que usa Stone
 
 Stone funciona **sin cuenta y sin servidor propio**: tu música está en el teléfono. Solo sale a
-internet cuando tú (o un agente con tu token) pides letras, etiquetas o una portada, o cuando
-activas el Modo API con enlace público. Todo va por HTTPS. Ninguno de estos servicios recibe tus
+internet cuando tú (o un agente con tu token) pides letras, etiquetas o una portada. No tiene
+enlace público, relay ni puerto: las herramientas solo llegan a Arka en el teléfono, por IPC firmado. Todo va por HTTPS. Ninguno de estos servicios recibe tus
 tokens ni tu biblioteca: solo lo que se busca (título y artista).
 
 | Servicio | Para qué | Qué se envía | Cuándo | Clave | Dónde en el código |
@@ -11,7 +11,6 @@ tokens ni tu biblioteca: solo lo que se busca (título y artista).
 | **iTunes Search API** (`itunes.apple.com`) | Sugerir etiquetas y portadas | Título y artista | "Completar etiquetas" | No | `data/library/tags/TagSuggestions.kt` |
 | Servidor de la portada elegida | Descargar la imagen | La dirección de la imagen | Al aplicar una portada | No | `data/library/artwork/CoverDownloader.kt` |
 | **Google, Letras.com, Genius, Musixmatch** | Navegador de letras dentro de la app | La búsqueda que tú escribes; cada web pone sus cookies | Solo si abres "Buscar en la web" | No | `feature/player/lyrics/LyricsSearchBrowser.kt` |
-| **Cloudflare Workers** (`stone-relay.<cuenta>.workers.dev`) | Enlace público del Modo API | Las peticiones del agente, cifradas por HTTPS | Solo con el Modo API activado | Secreto propio del teléfono (no tu token) | `relay/`, `automation/relay/` |
 | **GitHub** (`github.com/SiriusMagic/Stone`) | Enlace al código y a las descargas | Nada (solo se abre el enlace) | Si lo tocas en Ajustes | No | `feature/settings/LegalScreens.kt` |
 
 Stone respeta los límites de cada servicio: espera entre peticiones y, si alguno responde
@@ -50,11 +49,9 @@ Stone respeta los límites de cada servicio: espera entre peticiones y, si algun
   condiciones de uso pueden cambiar: revísalas antes de una publicación comercial.
 - Uso razonable: poner la portada correcta en **tu** copia de la canción.
 
-## Cloudflare (relay)
+## Sin Cloudflare ni relay
 
-- Stone usa el plan gratuito de Workers y Durable Objects.
-- El relay **no guarda** peticiones, letras ni tokens: solo el hash del secreto de cada teléfono.
-- Con el límite de 120 peticiones por minuto, un desconocido no puede agotar el plan gratuito.
+- Desde 1.8.0 (Stone) y 0.8.0 (Stone Video) no hay relay: nada de la app pasa por Cloudflare.
 
 ## Licencias del código que usa Stone
 
