@@ -199,7 +199,6 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `SettingsScreens.kt` (225) Languages Stone ships complete translations for (names in their own language).
 - `SettingsShortcutsDetail.kt` (178) A tap moves once;
 - `SystemDiagnosticsDetail.kt` (226)
-- `TransitionSettings.kt` (40) Reproducción sin pausas and Crossfade switches;
 - `VideoControlSettings.kt` (80)
 - `WidgetSettings.kt` (61) Ajustes › Widgets:
 

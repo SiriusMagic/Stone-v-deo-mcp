@@ -250,10 +250,6 @@
     <string name="theme_midnight">Minuit</string>
     <string name="theme_amoled">AMOLED (noir pur, économise la batterie)</string>
     <string name="theme_light">Clair</string>
-    <string name="gapless">Lecture sans blanc</string>
-    <string name="gapless_hint">Enchaîne les chansons sans silence entre elles et saute le silence enregistré au début et à la fin de chaque fichier.</string>
-    <string name="crossfade">Fondu enchaîné</string>
-    <string name="crossfade_hint">Baisse le volume à la fin de chaque chanson et le remonte au début de la suivante.</string>
     <string name="notify_new_files">Notification des nouveaux fichiers</string>
     <string name="settings_home_shortcuts">Icônes d\'accueil</string>
     <string name="home_shortcut_hint">Choisissez les raccourcis affichés dans la barre principale.</string>
@@ -369,7 +365,6 @@
     <string name="custom_launcher_icon">Mascotte et icône d\'accueil</string>
     <string name="custom_launcher_icon_hint">La mascotte choisie apparaît dans Stone et comme icône sur l\'écran d\'accueil. Certains lanceurs mettent quelques secondes à l\'actualiser.</string>
         <string name="sleep_timer_remaining">Reste %1$s · jusqu\'à %2$s</string>
-    <string name="crossfade_seconds">%1$d s</string>
     <string name="mascot_otter">Loutre</string>
     <string name="mascot_lamb">Agneau</string>
     <string name="mascot_seal">Phoque</string>
