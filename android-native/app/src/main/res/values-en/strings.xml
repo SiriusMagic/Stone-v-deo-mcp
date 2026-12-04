@@ -271,7 +271,6 @@
     <string name="theme_wine">Wine</string>
     <string name="theme_violet">Violet</string>
     <string name="theme_slate">Slate</string>
-    <string name="api_title">MCP mode (AI agents)</string>
     <string name="api_copied">Copied</string>
     <string name="api_confirm_title">An agent wants to make a change</string>
     <string name="api_confirm_allow">Allow</string>
@@ -385,11 +384,17 @@
     <string name="tab_shorts">Shorts</string>
     <string name="tab_music_videos">MV</string>
     <string name="tab_music">Music</string>
-    <string name="api_state_off">Off</string>
-    <string name="api_state_online">Connected to the internet</string>
-    <string name="api_state_connecting">Connecting…</string>
-    <string name="api_state_offline">No internet connection</string>
-    <string name="api_by_arka">Arka controls the MCP mode of Stone Video and the whole family: turning it on, allowing it locally for Lucía and creating tokens for your agents (Claude, ChatGPT…).</string>
-    <string name="api_no_arka">Install Arka to turn MCP mode on.</string>
-    <string name="api_open_arka">Open Arka</string>
+    <string name="hub_ipc_title">IPC connection with Gateway Hub</string>
+    <string name="hub_ipc_intro">Stone Video opens no ports and has no public link: its tools only reach Arka (Gateway Hub) through Android\'s native IPC. Arka decides what is used by voice, chat or its external bridge.</string>
+    <string name="hub_ipc_on">Arka can use Stone Video\'s tools</string>
+    <string name="hub_ipc_off">Nobody outside Stone Video can use its tools</string>
+    <string name="hub_ipc_secure">Signature verified · Authenticated IPC channel</string>
+    <string name="hub_ipc_secure_hint">Only Arka\'s official package, with your same signature. Every request is signed (HMAC-SHA256 per session). 0 open ports.</string>
+    <string name="hub_ipc_go">Go to the Hub</string>
+    <string name="hub_ipc_activity">Recent activity</string>
+    <string name="hub_ipc_none">No calls from Arka yet.</string>
+    <string name="hub_ipc_denied">Refused</string>
+    <string name="hub_ipc_no_arka">Install Arka (Gateway Hub) to connect Stone Video.</string>
+    <string name="hub_ipc_status_on">Connected over IPC</string>
+    <string name="hub_ipc_status_off">Off</string>
 </resources>

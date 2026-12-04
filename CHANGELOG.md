@@ -1,5 +1,12 @@
 # Cambios de Stone Video
 
+## 0.8.0 (versionCode 12)
+- **Conexión IPC con Gateway Hub:** Stone Video ya no abre el puerto 8766 ni usa el relay ni tokens. Sus herramientas solo
+  llegan a Arka (Gateway Hub) por IPC nativo de Android firmado, como Stone 1.8.0. En Ajustes › «Conexión IPC con Gateway
+  Hub» hay un interruptor (apagado de fábrica), «Ir al Hub» y las últimas llamadas (nunca argumentos ni respuestas).
+- Si algo deja de funcionar con Arka, enciende el interruptor: los tokens y el enlace público anteriores ya no sirven.
+- Privacidad y términos explican la nueva conexión.
+
 ## 0.7.0 (versionCode 11)
 - **Solo el hub:** el Modo MCP (puerto 8766, solo en el teléfono) responde únicamente a lo que llega por el relay, es
   decir, al hub. Otra app del teléfono que llame directo recibe «no permitido», aunque tenga un token.

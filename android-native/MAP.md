@@ -6,20 +6,16 @@ si es grande, busca con grep la función antes de leerlo entero.
 ## app/
 - `MainActivity.kt` (138) Volume keys drive Stone's own overlay;
 
-## app/automation
-- `ApiMode.kt` (100) Stone's Modo MCP, run by Arka (same developer, through [HubLinkProvider]):
-- `HubLink.kt` (84) How Arka runs Stone's Modo MCP.
-
 ## app/automation/actions
 - `AutomationHost.kt` (71) What the running app offers to automation.
 - `MetadataBatch.kt` (125) One item of a batch:
 - `MetadataEdits.kt` (177) Tag, lyrics and cover edits made by agents.
 - `StoneAction.kt` (85) How dangerous an action is;
 - `StoneActions.kt` (129) Catalogue of Stone actions, grouped by domain:
-- `StoneAgentActions.kt` (48) Tools that help agents help themselves:
-- `StoneAutomation.kt` (175) A CRITICAL action waiting for the user's answer on screen.
+- `StoneAgentActions.kt` (41) Tools that help agents help themselves:
+- `StoneAutomation.kt` (153) A CRITICAL action waiting for the user's answer on screen.
 - `StoneBulkActions.kt` (81) Many songs at once:
-- `StoneGuide.kt` (95) Discovery help for agents:
+- `StoneGuide.kt` (55) Discovery help for agents:
 - `StoneJobs.kt` (125) Background batches for agents.
 - `StoneLibraryEditActions.kt` (161) Bulk tools:
 - `StoneLookActions.kt` (95) Appearance and settings actions:
@@ -29,24 +25,15 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `StoneSolutions.kt` (104) Dictionary of solutions for agents, like a skill they can look up:
 
 ## app/automation/activity
-- `ActivityLog.kt` (71) Keeps the agents' activity on the phone, so the last calls and their errors are still there after Stone is closed and an agent can read them with ston
+- `ActivityLog.kt` (74) Keeps the agents' activity on the phone, so the last calls and their errors are still there after Stone is closed and an agent can read them with ston
 
 ## app/automation/auth
-- `AccessMode.kt` (76) What a token lets an agent do.
-- `ApiTokens.kt` (65) The one token Stone serves:
+- `AccessMode.kt` (17) What a caller may do (Arka has WRITE).
 - `AuthContext.kt` (22) Who is making the request being executed:
-- `AuthThrottle.kt` (29) Slows down token guessing:
 
-## app/automation/relay
-- `ReconnectPolicy.kt` (26) When the phone should dial the relay again.
-- `RelayClient.kt` (214) Keeps Stone reachable at a fixed public link through the Stone relay (see ../relay).
-- `RelayGuard.kt` (84) Safety rules for requests that arrive through the internet relay.
-
-## app/automation/server
-- `AccessLog.kt` (61) Who tried to use Stone Video's Modo MCP, so the person can see it in Arka › MCP › «Puertos y accesos».
-- `McpHttp.kt` (119) One parsed HTTP/1.1 request;
-- `McpServer.kt` (366) Model Context Protocol server exposing [StoneAutomation] actions as tools.
-- `ServerMetrics.kt` (87) What the MCP server and the relay link actually do, since Stone started, to measure before optimising:
+## app/automation/ipc
+- `HubIpc.kt` (171) Copy of `familia` › hub (Inicio repo), the same in every app of the family;
+- `StoneMcp.kt` (101) Stone's tools for Arka (Gateway Hub):
 
 ## app/data/library
 - `NotificationAlarmReceiver.kt` (21) Fires the scheduled summary / reminder, and restores the alarms after a reboot or update.
@@ -92,7 +79,7 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `LibraryUserStore.kt` (70) One database read, with no zero-count entries retained in the UI state.
 - `PlaylistCoverStore.kt` (72) Copies selected playlist artwork into app-private storage so it remains available later.
 - `RenameTemplate.kt` (50) Values a rename template can use for one item.
-- `SongActions.kt` (125) Shares several songs or videos in one chooser.
+- `SongActions.kt` (124) Shares several songs or videos in one chooser.
 - `SongDispositionStore.kt` (27) Ids whose file was removed from the device;
 - `SongFileDeleter.kt` (30) Removes the physical media file.
 
@@ -103,7 +90,6 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `CrashLog.kt` (43) Keeps the last crash on the phone ("Stone se detuvo"), so it can be read and sent from Ajustes › Diagnóstico.
 - `LookImages.kt` (42) Private copies of images chosen in Personalizado (background, avatar, shortcut icon).
 - `PlaybackDataStore.kt` (52) Optional extracted cover used to rebuild system media artwork after restart.
-- `SecretBox.kt` (53) Encrypts API secrets (agent tokens, the relay key) before they are stored, with an AES-GCM key that lives in the Android Keystore and never leaves it.
 - `StoneDatabase.kt` (91) Versioned source of truth for user-created Stone data.
 - `StoneSettings.kt` (146) Last custom duration chosen in the sleep timer (minutes).
 
@@ -115,23 +101,23 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `QuickActions.kt` (28) Single source of truth for home shortcuts.
 
 ## app/feature/library/components
-- `HomeNavigationRail.kt` (71)
+- `HomeNavigationRail.kt` (69)
 - `LandscapeLibraryHeading.kt` (39)
 - `LayoutSelector.kt` (53) Compact / list / "Grande" switch, icons only;
 - `LibraryContent.kt` (175) Callbacks used by long-press selection in the library lists.
 - `LibraryEmptyState.kt` (23)
-- `LibraryHeader.kt` (97)
-- `LibraryLayoutFrame.kt` (28) One content call site keeps the library alive when its surrounding layout changes.
+- `LibraryHeader.kt` (94)
+- `LibraryLayoutFrame.kt` (27) One content call site keeps the library alive when its surrounding layout changes.
 - `LibrarySearch.kt` (44)
 - `LibrarySelection.kt` (85) "N seleccionado" header with back and select-all, shown after a long press.
 - `LibrarySheets.kt` (59)
-- `LibrarySongRow.kt` (72)
+- `LibrarySongRow.kt` (71)
 - `LibraryTabs.kt` (73) Stone Video:
 - `RecentlyDeletedSheet.kt` (116) Trash:
 - `SongGridCard.kt` (41) Song card of the "Grande" layout:
 
 ## app/feature/library/video
-- `VideoGridCard.kt` (223) Round check used on selected cards.
+- `VideoGridCard.kt` (222) Round check used on selected cards.
 - `VideoLibraryContent.kt` (133)
 - `VideoLibraryLayout.kt` (16) Presentation used by the portrait video library.
 - `VideoSelection.kt` (60) Long-press selection for video grids/lists (Videos, Shorts, Movies).
@@ -146,10 +132,10 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `LandscapeVinylPlayer.kt` (194) One full turn of the record moves the song this far (like scratching a real vinyl).
 - `LibraryPlaybackPane.kt` (79)
 - `MiniPlayer.kt` (135)
-- `MiniPlayerOptionsPanel.kt` (65) Right-side options panel used only by the horizontal mini player.
+- `MiniPlayerOptionsPanel.kt` (64) Right-side options panel used only by the horizontal mini player.
 - `PlayerArtwork.kt` (57) Cover in the portrait player, in the shape chosen in Ajustes › Personalizado:
 - `PlayerProgress.kt` (72)
-- `PlayerScreen.kt` (267) Horizontal swipe changes tracks;
+- `PlayerScreen.kt` (266) Horizontal swipe changes tracks;
 - `SongTint.kt` (32) Colour taken from the current song's artwork, used by the queue and option sheets.
 
 ## app/feature/player/lyrics
@@ -165,7 +151,7 @@ si es grande, busca con grep la función antes de leerlo entero.
 ## app/feature/player/sheets
 - `PlayerSheetsHost.kt` (90) Shared by the full player and the home dock;
 - `PlayerSheetsState.kt` (37) Item whose shared options menu is open;
-- `PlayerToolsSheets.kt` (369) Song currently played as audio only;
+- `PlayerToolsSheets.kt` (355) Song currently played as audio only;
 - `QueueSheet.kt` (243) Outlined "LETRAS" label in front of the subtitle of songs that have lyrics.
 - `RecommendationsSheet.kt` (80) Songs to play after [current]:
 
@@ -183,20 +169,20 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `VideoControlPreferences.kt` (83) Secondary actions that can be shown below a video preview or player.
 - `VideoControlRow.kt` (114) Renders the user-configurable secondary video actions in their saved order.
 - `VideoGestures.kt` (222) Handles vertical brightness/volume adjustments and horizontal track changes.
-- `VideoOptionsSheet.kt` (199) Video ⋮ menu.
+- `VideoOptionsSheet.kt` (198) Video ⋮ menu.
 - `VideoPlayers.kt` (129) Controls stay visible;
 - `VideoPreferences.kt` (67) How the video is fitted inside its available bounds.
 - `VideoSidePanels.kt` (144) ⋮ menu of the landscape video:
 - `VideoTimeline.kt` (142) A bounded, YouTube-like preview strip.
 
 ## app/feature/settings
+- `HubIpcSettings.kt` (99) Ajustes › «Conexión IPC con Gateway Hub» (FAMILIA.md §3):
 - `LegalScreens.kt` (59) Where "Calificarnos" sends people until Stone is on Google Play.
 - `LibraryScanSettings.kt` (62) Whole-device scanning (MediaStore + permission) and automatic rescans on open.
-- `McpByArka.kt` (52) Ajustes › Modo MCP:
 - `NotificationSettings.kt` (109) Ajustes › Notificaciones, in one place:
 - `SettingsMiscDetails.kt` (74)
 - `SettingsParts.kt` (42)
-- `SettingsScreens.kt` (225) Languages Stone ships complete translations for (names in their own language).
+- `SettingsScreens.kt` (227) Languages Stone ships complete translations for (names in their own language).
 - `SettingsShortcutsDetail.kt` (178) A tap moves once;
 - `SystemDiagnosticsDetail.kt` (226)
 - `VideoControlSettings.kt` (80)
@@ -224,7 +210,7 @@ si es grande, busca con grep la función antes de leerlo entero.
 
 ## app/playback/audio
 - `AndroidVolumeMapper.kt` (33) Conversion between Android's discrete STREAM_MUSIC levels and Stone's native 0..100% display.
-- `AudioGenreAnalyzer.kt` (50) On-demand metadata classifier.
+- `AudioGenreAnalyzer.kt` (49) On-demand metadata classifier.
 - `GenreEqualizer.kt` (45) Equalizer by genre:
 - `PlaybackEqualizer.kt` (89) Read-only state used by the audio investigation;
 - `PlaybackVolumeBoost.kt` (164) A percentage above 100 maps to a logarithmic gain;
@@ -243,7 +229,7 @@ si es grande, busca con grep la función antes de leerlo entero.
 
 ## app/ui
 - `AutomationBridge.kt` (161) Registers the running UI as the automation host (so agents use the same view models as the buttons) and shows the confirmation dialog for actions that
-- `StoneApp.kt` (450) Mini player button:
+- `StoneApp.kt` (451) Mini player button:
 
 ## app/ui/components
 - `SleepTimerIndicator.kt` (101) Shows the active sleep timer using the sun by day and the moon by night.
@@ -264,6 +250,7 @@ si es grande, busca con grep la función antes de leerlo entero.
 
 ## core/
 - `HomeLayout.kt` (39) Pure window policy:
+- `HubSession.kt` (62) The signed IPC session with Arka (FAMILIA.md §3).
 - `LyricTimeline.kt` (33) Where playback is inside the lyrics:
 - `Lyrics.kt` (106) One word of an enhanced LRC line (`<mm:ss.xx>word`);
 - `RefreshPolicy.kt` (21) Event-triggered only.

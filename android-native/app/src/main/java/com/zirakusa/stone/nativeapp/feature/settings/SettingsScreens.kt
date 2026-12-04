@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.onClick
 import com.zirakusa.stone.nativeapp.R
+import com.zirakusa.stone.nativeapp.automation.ipc.HubIpc
 import com.zirakusa.stone.nativeapp.feature.player.video.VideoScale
 import com.zirakusa.stone.nativeapp.data.persistence.StoneLanguages
 import com.zirakusa.stone.nativeapp.data.persistence.StoneSettingsStore
@@ -105,9 +106,10 @@ private data class SettingsMenuSection(val title: Int, val items: List<SettingsM
                             languages.find { it.code == language }?.label.orEmpty(), "personalización idioma lenguaje", { onPage("language") })
                     )),
                     SettingsMenuSection(R.string.settings_section_system, listOf(
-                        SettingsMenuItem(Icons.Default.Hub, stringResource(R.string.api_title), "",
-                            "sistema api mcp agente ia inteligencia artificial automatización control externo token",
-                            { onPage("api-mode") }),
+                        SettingsMenuItem(Icons.Default.Hub, stringResource(R.string.hub_ipc_title),
+                            stringResource(if (HubIpc.enabled) R.string.hub_ipc_status_on else R.string.hub_ipc_status_off),
+                            "sistema mcp ipc arka gateway hub agente ia inteligencia artificial automatización conexión",
+                            { onPage("hub-ipc") }),
                         SettingsMenuItem(Icons.Default.Memory, stringResource(R.string.system_diagnostics), "",
                             "sistema diagnóstico avanzado cpu ram memoria batería temperatura", { onPage("system-diagnostics") })
                     )),
@@ -155,7 +157,7 @@ private data class SettingsMenuSection(val title: Int, val items: List<SettingsM
                         LookSettings(store)
                     }
                     "notifications" -> NotificationSettings(store)
-                    "api-mode" -> McpByArka()
+                    "hub-ipc" -> HubIpcSettings()
                     "widgets" -> WidgetSettings()
                     "immersive" -> ImmersiveSettingsDetail(immersiveEnabled, onImmersiveEnabledChange)
                     // Framing and the icon row live together in one Vídeo section.
@@ -192,7 +194,7 @@ private val legalPages = setOf("privacy", "terms", "licenses")
     "shortcuts" -> R.string.settings_home_shortcuts
     "immersive" -> R.string.immersive_screen
     "library-scan" -> R.string.device_scan
-    "api-mode" -> R.string.api_title
+    "hub-ipc" -> R.string.hub_ipc_title
     "widgets" -> R.string.widgets_title
     "video", "video-controls" -> R.string.video_settings
     "feedback" -> R.string.feedback_title; "about" -> R.string.about_stone
