@@ -215,10 +215,6 @@
     <string name="theme_midnight">Medianoche</string>
     <string name="theme_amoled">AMOLED (negro puro, ahorra batería)</string>
     <string name="theme_light">Claro</string>
-    <string name="gapless">Reproducción sin pausas</string>
-    <string name="gapless_hint">Une las canciones sin silencio entre ellas y salta el silencio grabado al principio y al final de cada archivo.</string>
-    <string name="crossfade">Crossfade</string>
-    <string name="crossfade_hint">Baja el volumen al final de cada canción y lo sube al empezar la siguiente.</string>
     <string name="notify_new_files">Notificación de nuevos archivos</string>
     
     <string name="settings_home_shortcuts">Iconos de inicio</string>
@@ -336,7 +332,6 @@
     <string name="custom_launcher_icon">Mascota e icono de inicio</string>
     <string name="custom_launcher_icon_hint">La mascota elegida aparece dentro de Stone y como icono en tu pantalla de inicio. Algunos lanzadores tardan unos segundos en actualizarlo.</string>
         <string name="sleep_timer_remaining">Quedan %1$s · hasta las %2$s</string>
-    <string name="crossfade_seconds">%1$d s</string>
     <string name="mascot_otter">Nutria</string>
     <string name="mascot_lamb">Corderito</string>
     <string name="mascot_seal">Foca</string>

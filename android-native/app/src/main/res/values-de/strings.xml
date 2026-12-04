@@ -250,10 +250,6 @@
     <string name="theme_midnight">Mitternacht</string>
     <string name="theme_amoled">AMOLED (reines Schwarz, spart Akku)</string>
     <string name="theme_light">Hell</string>
-    <string name="gapless">Lückenlose Wiedergabe</string>
-    <string name="gapless_hint">Fügt Songs ohne Stille aneinander und überspringt die Stille am Anfang und Ende jeder Datei.</string>
-    <string name="crossfade">Überblenden</string>
-    <string name="crossfade_hint">Senkt die Lautstärke am Ende jedes Songs und hebt sie beim nächsten wieder an.</string>
     <string name="notify_new_files">Benachrichtigung über neue Dateien</string>
     <string name="settings_home_shortcuts">Startsymbole</string>
     <string name="home_shortcut_hint">Wähle, welche Verknüpfungen in der Hauptleiste erscheinen.</string>
@@ -369,7 +365,6 @@
     <string name="custom_launcher_icon">Maskottchen und Startsymbol</string>
     <string name="custom_launcher_icon_hint">Das gewählte Maskottchen erscheint in Stone und als Symbol auf dem Startbildschirm. Manche Launcher brauchen ein paar Sekunden zum Aktualisieren.</string>
         <string name="sleep_timer_remaining">Noch %1$s · bis %2$s</string>
-    <string name="crossfade_seconds">%1$d s</string>
     <string name="mascot_otter">Otter</string>
     <string name="mascot_lamb">Lamm</string>
     <string name="mascot_seal">Robbe</string>

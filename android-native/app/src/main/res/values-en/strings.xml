@@ -111,8 +111,6 @@
     <string name="theme_gray">Gray</string><string name="theme_light">Light</string>
     <string name="theme_midnight">Midnight</string>
     <string name="theme_amoled">AMOLED (pure black, saves battery)</string>
-    <string name="gapless">Gapless playback</string><string name="gapless_hint">Joins songs with no silence between them and skips the silence recorded at the start and end of each file.</string>
-    <string name="crossfade">Crossfade</string><string name="crossfade_hint">Fades the volume out at the end of each song and back in as the next one starts.</string>
     <string name="notify_new_files">New file notifications</string>
     <string name="settings_home_shortcuts">Home shortcuts</string>
     <string name="home_shortcut_hint">Choose which shortcuts appear in the main toolbar.</string>
@@ -289,7 +287,6 @@
     <string name="custom_launcher_icon">Mascot and home icon</string>
     <string name="custom_launcher_icon_hint">The chosen mascot appears inside Stone and as the icon on your home screen. Some launchers take a few seconds to update it.</string>
         <string name="sleep_timer_remaining">%1$s left · until %2$s</string>
-    <string name="crossfade_seconds">%1$d s</string>
     <string name="mascot_otter">Otter</string>
     <string name="mascot_lamb">Lamb</string>
     <string name="mascot_seal">Seal</string>
