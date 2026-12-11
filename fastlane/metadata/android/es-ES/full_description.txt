@@ -1,0 +1,12 @@
+Stone Video es un reproductor de video para Android, hermano de Stone. Se instala junto a Stone sin tocar sus datos.
+
+Qué hace:
+• Pestañas de Videos, Shorts, Carpetas, Videos musicales y Géneros de películas.
+• Shorts: los videos verticales de hasta 10 minutos.
+• Videos musicales: detecta «video oficial», «lyric video», la carpeta Música o la duración de una canción.
+• Siempre en modo Cine, con volumen de 0 a 300 %.
+• Modo horizontal y pantalla dividida.
+
+Sin cuenta, anuncios ni estadísticas. Internet solo cuando tú lo pides (letras, etiquetas y portadas).
+
+Conexión opcional con Arka por IPC firmado de Android, apagada de fábrica.

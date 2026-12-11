@@ -1,0 +1,1 @@
+Conexión IPC firmada con Arka: sin puerto, relay ni tokens. Interruptor en Ajustes, apagado de fábrica.

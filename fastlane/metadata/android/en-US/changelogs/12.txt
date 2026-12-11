@@ -1,0 +1,1 @@
+Signed IPC connection with Arka: no port, relay or tokens. Switch in Settings, off by default.

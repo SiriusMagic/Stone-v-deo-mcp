@@ -1,0 +1,12 @@
+Stone Video is a video player for Android, sibling of Stone. It installs next to Stone without touching its data.
+
+What it does:
+• Tabs for Videos, Shorts, Folders, Music videos and movie Genres.
+• Shorts: vertical videos up to 10 minutes long.
+• Music videos: spots "official video", "lyric video", the Music folder or a song-like length.
+• Always in Cinema mode, with volume from 0 to 300%.
+• Landscape and split-screen layouts.
+
+No account, ads or analytics. Internet only when you ask (lyrics, tags and covers).
+
+Optional connection to Arka through signed Android IPC, off by default.
