@@ -5,6 +5,8 @@ plugins {
 }
 android {
     namespace = "com.zirakusa.stone.nativeapp"
+    // F-Droid: sin el bloque cifrado de dependencias (solo lo lee Google Play) que su escáner rechaza en el APK.
+    dependenciesInfo { includeInApk = false; includeInBundle = false }
     compileSdk = 36
     defaultConfig {
         // Stone Video installs next to Stone: its own id, its own data.

@@ -1,5 +1,8 @@
 # BORRADOR de la receta para fdroiddata (metadata/com.zirakusa.stone.video.yml). No se ha enviado nada a F-Droid.
-# Antes de enviar: licencia, etiqueta v0.8.0 en el repo y `fdroid lint` / `fdroid build -v -l com.zirakusa.stone.video`.
+# Antes de enviar: etiqueta v0.8.0 en el repo y `fdroid lint` / `fdroid build -v -l com.zirakusa.stone.video`.
+AntiFeatures:
+  NonFreeNet:
+    en-US: iTunes Search API (tags and covers) and lyrics websites, only when the user asks.
 Categories:
   - Multimedia
   - Local Media Player
@@ -14,14 +17,10 @@ AutoName: Stone Video
 RepoType: git
 Repo: https://github.com/SiriusMagic/Stone-v-deo-mcp.git
 
-AntiFeatures:
-  NonFreeNet:
-    en-US: iTunes Search API (tags and covers) and lyrics websites, only when the user asks.
-
 Builds:
-  - versionName: 0.8.0
+  - versionName: '0.8.0'
     versionCode: 12
-    commit: v0.8.0
+    commit: v0.8.0  # al enviar: el hash completo del commit de esta etiqueta (F-Droid ya no usa nombres de etiqueta)
     subdir: android-native/app
     gradle:
       - yes
@@ -30,5 +29,5 @@ Builds:
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
-CurrentVersion: 0.8.0
+CurrentVersion: '0.8.0'
 CurrentVersionCode: 12
