@@ -1,5 +1,11 @@
 # Cambios de Stone Video
 
+## 0.8.1 (versionCode 13)
+- **Seleccionar se ve más claro:** al mantener pulsado un video, cada miniatura muestra un círculo arriba a la
+  izquierda; al marcarla, su esquina se curva alrededor del check con el borde del acento (como en Stone). En la
+  cuadrícula, en la lista (check más pequeño, a la medida de la miniatura) y en las carátulas grandes de música.
+- Sin herramienta MCP ni intención en Arka: es solo dibujo, no cambia qué se puede hacer.
+
 ## 0.8.0 (versionCode 12)
 - **Conexión IPC con Gateway Hub:** Stone Video ya no abre el puerto 8766 ni usa el relay ni tokens. Sus herramientas solo
   llegan a Arka (Gateway Hub) por IPC nativo de Android firmado, como Stone 1.8.0. En Ajustes › «Conexión IPC con Gateway

@@ -114,10 +114,11 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `LibrarySongRow.kt` (71)
 - `LibraryTabs.kt` (73) Stone Video:
 - `RecentlyDeletedSheet.kt` (116) Trash:
-- `SongGridCard.kt` (41) Song card of the "Grande" layout:
+- `SelectionBadge.kt` (120) Medidas de un check de selección:
+- `SongGridCard.kt` (34) Song card of the "Grande" layout:
 
 ## app/feature/library/video
-- `VideoGridCard.kt` (222) Round check used on selected cards.
+- `VideoGridCard.kt` (208)
 - `VideoLibraryContent.kt` (133)
 - `VideoLibraryLayout.kt` (16) Presentation used by the portrait video library.
 - `VideoSelection.kt` (60) Long-press selection for video grids/lists (Videos, Shorts, Movies).
