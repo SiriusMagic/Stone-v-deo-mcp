@@ -119,7 +119,7 @@ import com.zirakusa.stone.nativeapp.feature.library.video.VideoLibraryLayout
                     selectedIds = if (song.id in selectedIds) selectedIds - song.id else selectedIds + song.id
                 }, verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(song.id in selectedIds, null,
-                        colors = RadioButtonDefaults.colors(selectedColor = StonePalette.Blue))
+                        colors = RadioButtonDefaults.colors(selectedColor = StonePalette.Interactive))
                     Box(Modifier.weight(1f)) {
                         LibrarySongRow(song, song.id == currentId, false, compact = dense,
                             trailing = if (selectedIds.size == 1 && song.id in selectedIds) {

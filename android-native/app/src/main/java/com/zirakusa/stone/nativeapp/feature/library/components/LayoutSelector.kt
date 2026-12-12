@@ -42,7 +42,7 @@ import com.zirakusa.stone.nativeapp.feature.library.video.VideoLibraryLayout
             })
             // Icon only: the active option is a filled circle, the rest stay muted.
             Box(Modifier.size(36.dp).clip(CircleShape)
-                .background(if (active) StonePalette.Blue else Color.Transparent)
+                .background(if (active) StonePalette.Interactive else Color.Transparent)
                 .clickable { onChange(layout) }.semantics { contentDescription = description },
                 contentAlignment = Alignment.Center) {
                 Icon(icon, null, tint = if (active) Color.White else StonePalette.Muted, modifier = Modifier.size(22.dp))

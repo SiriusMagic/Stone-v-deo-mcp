@@ -13,29 +13,30 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 
 object StonePalette {
-    var Background by mutableStateOf(Color(0xFF0A0A0E))
-    var Surface by mutableStateOf(Color(0xFF15151B))
+    var Background by mutableStateOf(Color(0xFF2B2620))
+    var Surface by mutableStateOf(Color(0xFF362F27))
     /** Accent ("dorado" by default); follows Personalizado > color de acento. */
-    var Yellow by mutableStateOf(Color(0xFFF5C518))
+    var Yellow by mutableStateOf(Color(0xFFC5A65C))
     /** Text and icon colours chosen in Personalizado. */
     var Text by mutableStateOf(Color.White)
     var IconTint by mutableStateOf(Color.White)
-    val Blue = Color(0xFF339CFF)
-    var Chip by mutableStateOf(Color(0xFF15151B))
-    var Border by mutableStateOf(Color(0xFF22222B))
+    /** Selection, buttons and active controls: a muted gold, not blue. */
+    val Interactive = Color(0xFFC5A65C)
+    var Chip by mutableStateOf(Color(0xFF3A332A))
+    var Border by mutableStateOf(Color(0xFF4A4136))
     val Secondary = Color(0xFFA0A0A5)
     val Muted = Color(0xFF8B8B92)
     val Hint = Color(0xFF6B6B72)
     val EmptyIcon = Color(0xFF2A2A35)
     val Purple = Color(0xFF3A2674)
     val Cover = Color(0xFF1C1A24)
-    val PlayingCover = Color(0xFF244AA8)
+    val PlayingCover = Color(0xFF4A4236)
     val SongSubtitle = Color(0xFFAEA7B8)
-    var MiniBackground by mutableStateOf(Color(0xF2443100))
-    var MiniBorder by mutableStateOf(Color(0x6BF5C518))
-    var MiniSubtitle by mutableStateOf(Color(0xFFE8C35D))
+    var MiniBackground by mutableStateOf(Color(0xF23A3120))
+    var MiniBorder by mutableStateOf(Color(0x6BC5A65C))
+    var MiniSubtitle by mutableStateOf(Color(0xFFD9C49A))
     /** Accent used by the background glow; follows the theme. */
-    var Glow by mutableStateOf(Color(0xFFF5C518))
+    var Glow by mutableStateOf(Color(0xFFC1A88B))
     /** Whether the app backdrop draws grain and glow. AMOLED keeps pure black pixels. */
     var Textured = true
 }
@@ -43,17 +44,17 @@ object StonePalette {
 /** Visual themes. Keys are persisted; keep them stable. */
 enum class StoneThemeSpec(val key: String, val background: Color, val surface: Color, val chip: Color,
     val border: Color, val glow: Color, val textured: Boolean) {
-    DARK("dark", Color(0xFF0A0A0E), Color(0xFF15151B), Color(0xFF15151B), Color(0xFF22222B), Color(0xFF8E9AB8), true),
-    GRAY("gray", Color(0xFF24242A), Color(0xFF303038), Color(0xFF2C2C33), Color(0xFF3A3A44), Color(0xFFB8BCC8), true),
-    MIDNIGHT("midnight", Color(0xFF070B16), Color(0xFF111A2E), Color(0xFF0F1729), Color(0xFF1E2A44), Color(0xFF339CFF), true),
-    AMOLED("amoled", Color(0xFF000000), Color(0xFF0C0C0F), Color(0xFF0C0C0F), Color(0xFF1A1A20), Color(0xFFF5C518), false),
-    COFFEE("coffee", Color(0xFF1A120C), Color(0xFF2A1E15), Color(0xFF261B13), Color(0xFF3B2B1F), Color(0xFFC89B6D), true),
-    GOLDEN("golden", Color(0xFF15110A), Color(0xFF241D10), Color(0xFF211A0F), Color(0xFF3A2F17), Color(0xFFF5C518), true),
-    OCEAN("ocean", Color(0xFF061417), Color(0xFF0E2328), Color(0xFF0C1F24), Color(0xFF17363D), Color(0xFF3FD0D4), true),
-    FOREST("forest", Color(0xFF08130C), Color(0xFF122117), Color(0xFF101D14), Color(0xFF1E3526), Color(0xFF4CD27A), true),
-    WINE("wine", Color(0xFF16080D), Color(0xFF261018), Color(0xFF220E15), Color(0xFF3D1B28), Color(0xFFFF5C7C), true),
-    VIOLET("violet", Color(0xFF0E0A1A), Color(0xFF1A1430), Color(0xFF17122A), Color(0xFF2B2247), Color(0xFFB388FF), true),
-    SLATE("slate", Color(0xFF12161C), Color(0xFF1D232C), Color(0xFF1A2028), Color(0xFF2C3440), Color(0xFF9FB3C8), true);
+    DARK("dark", Color(0xFF2B2620), Color(0xFF362F27), Color(0xFF3A332A), Color(0xFF4A4136), Color(0xFFC1A88B), true),
+    GRAY("gray", Color(0xFF302C27), Color(0xFF3B3630), Color(0xFF3F3931), Color(0xFF51493F), Color(0xFFD3C4AE), true),
+    MIDNIGHT("midnight", Color(0xFF221D18), Color(0xFF2E271F), Color(0xFF2F281F), Color(0xFF433A2E), Color(0xFFC1A88B), true),
+    AMOLED("amoled", Color(0xFF100D0A), Color(0xFF1A1612), Color(0xFF1A1612), Color(0xFF2A241D), Color(0xFFC5A65C), false),
+    COFFEE("coffee", Color(0xFF2A211A), Color(0xFF372D24), Color(0xFF33291F), Color(0xFF4F4034), Color(0xFFC89B6D), true),
+    GOLDEN("golden", Color(0xFF2D2619), Color(0xFF3A3120), Color(0xFF362D1C), Color(0xFF554729), Color(0xFFC5A65C), true),
+    OCEAN("ocean", Color(0xFF2A2823), Color(0xFF37342D), Color(0xFF33302A), Color(0xFF4D4A40), Color(0xFFA8B0A0), true),
+    FOREST("forest", Color(0xFF26261F), Color(0xFF33332A), Color(0xFF2E2E26), Color(0xFF4A4A3D), Color(0xFFA9B08F), true),
+    WINE("wine", Color(0xFF2C221F), Color(0xFF3A2E2A), Color(0xFF352A26), Color(0xFF54433E), Color(0xFFC49A8A), true),
+    VIOLET("violet", Color(0xFF2A2528), Color(0xFF372F34), Color(0xFF332B30), Color(0xFF4F444B), Color(0xFFB9A3AE), true),
+    SLATE("slate", Color(0xFF2A2A2C), Color(0xFF36363A), Color(0xFF313135), Color(0xFF4B4B51), Color(0xFFB8B2A8), true);
 
     companion object {
         val keys = entries.map { it.key }.toSet()

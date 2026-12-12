@@ -33,8 +33,8 @@ import com.zirakusa.stone.nativeapp.ui.theme.StonePalette
         Row(Modifier.fillMaxWidth().clickable(onClick = onToggleAll).padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
             RadioButton(selected == total && total > 0, null,
-                colors = RadioButtonDefaults.colors(selectedColor = StonePalette.Blue))
-            Text(stringResource(R.string.select_all), color = StonePalette.Blue, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                colors = RadioButtonDefaults.colors(selectedColor = StonePalette.Interactive))
+            Text(stringResource(R.string.select_all), color = StonePalette.Interactive, fontWeight = FontWeight.Bold, fontSize = 17.sp)
         }
     }
 }
@@ -57,7 +57,7 @@ import com.zirakusa.stone.nativeapp.ui.theme.StonePalette
 @Composable private fun RowScope.SelectionAction(icon: ImageVector, label: Int, enabled: Boolean, onClick: () -> Unit) {
     Column(Modifier.weight(1f).clickable(enabled = enabled, onClick = onClick).padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(icon, null, tint = if (enabled) StonePalette.Blue else StonePalette.Muted, modifier = Modifier.size(28.dp))
+        Icon(icon, null, tint = if (enabled) StonePalette.Interactive else StonePalette.Muted, modifier = Modifier.size(28.dp))
         Text(stringResource(label), color = if (enabled) StonePalette.Secondary else StonePalette.Muted,
             fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.padding(top = 4.dp))
     }
