@@ -1,6 +1,7 @@
 package com.zirakusa.stone.nativeapp.feature.player
 
 import androidx.compose.foundation.BorderStroke
+import com.zirakusa.stone.nativeapp.ui.components.BurstHeartButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -45,10 +46,8 @@ import com.zirakusa.stone.nativeapp.ui.theme.StonePalette
             Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    IconToggleButton(state.favorite, { actions.favorite() }, enabled = state.ready) {
-                        Icon(if (state.favorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                            stringResource(R.string.favorite), tint = if (state.favorite) StonePalette.Yellow else StonePalette.Secondary)
-                    }
+                    BurstHeartButton(state.favorite, { actions.favorite() }, stringResource(R.string.favorite),
+                        enabled = state.ready, inactiveColor = StonePalette.Secondary)
                     IconButton(onClick = actions.options) { Icon(Icons.Default.MoreVert, stringResource(R.string.more_options)) }
                 }
                 BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {

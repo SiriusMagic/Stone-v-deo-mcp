@@ -1,3 +1,10 @@
+# Stone Video 0.8.2
+
+- **Barra de carga nueva** al abrir la biblioteca: segmentos que se van fijando con un pulso por delante; se llena
+  despacio y no pasa del 90 % hasta que termina de buscar.
+- **Favorito con estallido:** el corazón del reproductor rebota al marcarlo y suelta corazoncitos.
+- Sin herramienta MCP nueva: es solo dibujo (Favorito ya tenía la suya).
+
 # Cambios de Stone Video
 
 ## 0.8.1 (versionCode 13)
