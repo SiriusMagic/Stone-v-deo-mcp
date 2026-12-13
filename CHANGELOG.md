@@ -1,3 +1,8 @@
+# Stone Video 0.8.3
+
+- **Temas suaves:** los temas beige y taupe pierden el azul y el acento pasa a un dorado apagado, más descansado a la vista.
+- Sin herramienta MCP nueva: es solo color.
+
 # Stone Video 0.8.2
 
 - **Barra de carga nueva** al abrir la biblioteca: segmentos que se van fijando con un pulso por delante; se llena
