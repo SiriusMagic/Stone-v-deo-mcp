@@ -475,4 +475,14 @@
     <string name="hub_ipc_no_arka">Installez Arka (Gateway Hub) pour connecter Stone Video.</string>
     <string name="hub_ipc_status_on">Connecté par IPC</string>
     <string name="hub_ipc_status_off">Désactivée</string>
+    <string name="empty_songs_hint">Ajoutez un dossier avec de la musique ou activez «Analyser tout l\'appareil» dans Paramètres.</string>
+    <string name="empty_videos_hint">Ajoutez un dossier avec des vidéos ou activez «Analyser tout l\'appareil» dans Paramètres.</string>
+    <string name="empty_add_music">Ajouter de la musique</string>
+    <string name="empty_add_videos">Ajouter des vidéos</string>
+    <string name="no_results_videos">Aucune vidéo trouvée.</string>
+    <string name="search_empty_hint">Essayez un autre nom, artiste ou dossier.</string>
+    <string name="tags_name_required">Le nom ne peut pas rester vide.</string>
+    <string name="video_metadata_date_invalid">Écrivez la date sous la forme AAAA ou AAAA-MM-JJ.</string>
+    <string name="custom_hex_invalid">Écrivez une couleur à 6 chiffres, comme #C5A65C.</string>
+    <string name="tags_cover_download_failed">Impossible de télécharger la pochette. Vérifiez la connexion et réessayez.</string>
 </resources>

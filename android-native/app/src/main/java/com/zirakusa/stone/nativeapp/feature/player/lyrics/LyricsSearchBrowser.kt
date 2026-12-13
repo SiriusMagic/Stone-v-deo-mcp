@@ -31,6 +31,7 @@ import com.zirakusa.stone.core.Song
 import com.zirakusa.stone.nativeapp.R
 import com.zirakusa.stone.nativeapp.data.library.lyrics.LyricsMatcher
 import com.zirakusa.stone.nativeapp.data.library.lyrics.LyricsTextCleaner
+import com.zirakusa.stone.nativeapp.ui.components.StoneOfflineBanner
 import com.zirakusa.stone.nativeapp.ui.theme.StonePalette
 
 /** Search engines offered as chips; each turns "title artist" into a search URL. */
@@ -66,13 +67,19 @@ private val lyricsSites = listOf(
             }
             Text(stringResource(R.string.lyrics_browser_title), fontSize = 24.sp, fontWeight = FontWeight.Black)
         }
+        StoneOfflineBanner()
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             lyricsSites.forEachIndexed { index, (name, url) ->
                 FilterChip(site == index, { site = index; browserView?.loadUrl(url(query)) }, { Text(name) })
             }
         }
         if (loading in 1..99) LinearProgressIndicator({ loading / 100f }, Modifier.fillMaxWidth(), color = StonePalette.Yellow)
-        if (failed) Text(stringResource(R.string.lyrics_browser_failed), Modifier.padding(16.dp), color = StonePalette.Muted)
+        // The page did not load: say so, and «Reintentar» loads it again (the chips above and the back arrow stay).
+        if (failed) Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.lyrics_browser_failed), Modifier.weight(1f), color = StonePalette.Muted)
+            TextButton(onClick = { failed = false; browserView?.reload() }) { Text(stringResource(R.string.state_retry)) }
+        }
         AndroidView(factory = { webContext ->
             WebView(webContext).apply {
                 layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)

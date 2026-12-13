@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="state_error_title">Qualcosa è andato storto</string>
+    <string name="state_error_message">Non è stato possibile completare. Puoi tornare indietro o riprovare.</string>
+    <string name="state_retry">Riprova</string>
+    <string name="state_offline">Nessuna connessione. Ciò che richiede internet avverrà quando tornerà.</string>
+    <string name="state_loading">Caricamento</string>
+</resources>

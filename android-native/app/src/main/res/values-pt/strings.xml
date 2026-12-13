@@ -475,4 +475,14 @@
     <string name="hub_ipc_no_arka" tools:ignore="Typos">Instale o Arka (Gateway Hub) para conectar o Stone Video.</string>
     <string name="hub_ipc_status_on">Conectado por IPC</string>
     <string name="hub_ipc_status_off">Desligada</string>
+    <string name="empty_songs_hint">Adicione uma pasta com música ou ative «Escanear todo o aparelho» em Configurações.</string>
+    <string name="empty_videos_hint">Adicione uma pasta com vídeos ou ative «Escanear todo o aparelho» em Configurações.</string>
+    <string name="empty_add_music">Adicionar música</string>
+    <string name="empty_add_videos">Adicionar vídeos</string>
+    <string name="no_results_videos">Nenhum vídeo encontrado.</string>
+    <string name="search_empty_hint">Tente outro nome, artista ou pasta.</string>
+    <string name="tags_name_required">O nome não pode ficar vazio.</string>
+    <string name="video_metadata_date_invalid">Escreva a data como AAAA ou AAAA-MM-DD.</string>
+    <string name="custom_hex_invalid">Escreva uma cor de 6 dígitos, como #C5A65C.</string>
+    <string name="tags_cover_download_failed">Não foi possível baixar a capa. Verifique a conexão e tente de novo.</string>
 </resources>

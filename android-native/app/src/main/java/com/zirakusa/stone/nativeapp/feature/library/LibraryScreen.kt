@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
@@ -74,7 +75,8 @@ private val legacyDefinitions = listOf(
     immersiveEnabled: Boolean = true,
     onImmersiveEnabledChange: (Boolean) -> Unit = {},
     shakeToReport: Boolean = true,
-    onShakeToReportChange: (Boolean) -> Unit = {}) {
+    onShakeToReportChange: (Boolean) -> Unit = {},
+    onRetryScan: () -> Unit = {}) {
     var query by rememberSaveable { mutableStateOf("") }
     var tab by rememberSaveable { mutableStateOf(LibraryTab.Videos) }
     var collection by rememberSaveable { mutableStateOf<String?>(null) }
@@ -165,9 +167,13 @@ private val legacyDefinitions = listOf(
         Box(fixedChrome) { LibrarySearch(query) { query = it } }
         Box(fixedChrome) { LibraryTabs(tab, landscape = layout.sidebar) { tab = it; collection = null } }
         if (state.scanning) Box(fixedChrome) { SegmentBar(null, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), height = 4.dp) }
-        if (state.failed) Box(fixedChrome) {
-            Text(stringResource(R.string.scan_failed), Modifier.padding(horizontal = 16.dp),
-                color = MaterialTheme.colorScheme.error)
+        // With a library the failure is a line on top with «Reintentar» (the previous index is kept);
+        // without one, the empty tab itself shows the error with its way out.
+        if (state.failed && state.songs.isNotEmpty() && !state.scanning) Box(fixedChrome) {
+            Row(Modifier.padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.scan_failed), Modifier.weight(1f), color = MaterialTheme.colorScheme.error)
+                TextButton(onClick = onRetryScan) { Text(stringResource(R.string.state_retry)) }
+            }
         }
         Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().zIndex(0f)) {
         contentState.SaveableStateProvider("${tab.name}:${collection.orEmpty()}") {
@@ -179,7 +185,7 @@ private val legacyDefinitions = listOf(
             onVideoLibraryLayoutChange = onVideoLibraryLayoutChange,
             onSetPlaylistCover = onSetPlaylistCover,
             onRestorePlaylistCover = onRestorePlaylistCover,
-            selectionActions = selectionActions)
+            selectionActions = selectionActions, onRetryScan = onRetryScan)
         }
         }
     }

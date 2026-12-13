@@ -26,47 +26,58 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import java.net.URL
+import com.zirakusa.stone.nativeapp.ui.components.StoneLoad
+import com.zirakusa.stone.nativeapp.ui.components.StoneLoadContent
+import com.zirakusa.stone.nativeapp.ui.components.StoneOfflineBanner
+import com.zirakusa.stone.nativeapp.ui.components.StoneSkeletonList
 import com.zirakusa.stone.nativeapp.ui.theme.StonePalette
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
-/** Results of "Completar etiquetas": tap one to fill the editor (nothing is saved until Guardar). */
+/**
+ * Results of "Completar etiquetas": tap one to fill the editor (nothing is saved until Guardar).
+ * While it asks: the silhouette of the list; without internet: «Sin conexión» on top and «Reintentar».
+ */
 @Composable internal fun TagSuggestDialog(title: String, artist: String, album: String, durationMs: Long,
     onPick: (TagCandidate) -> Unit, onDismiss: () -> Unit) {
-    var results by remember { mutableStateOf<List<TagCandidate>?>(null) }
-    var failed by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        runCatching { withContext(Dispatchers.IO) { TagSuggestions.find(title, artist, album, durationMs) } }
-            .onSuccess { results = it }.onFailure { failed = true; results = emptyList() }
+    var attempt by remember { mutableIntStateOf(0) }
+    var load by remember { mutableStateOf<StoneLoad<List<TagCandidate>>>(StoneLoad.Loading) }
+    val offline = stringResource(R.string.tags_auto_offline)
+    LaunchedEffect(attempt) {
+        load = StoneLoad.Loading
+        load = StoneLoad.of(runCatching { withContext(Dispatchers.IO) { TagSuggestions.find(title, artist, album, durationMs) } }) { offline }
     }
     AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.tags_auto_title)) },
         text = {
-            Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
-                when {
-                    results == null -> Row(verticalAlignment = Alignment.CenterVertically) {
-                        CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-                        Text(stringResource(R.string.tags_auto_searching), Modifier.padding(start = 12.dp))
-                    }
-                    results!!.isEmpty() -> Text(stringResource(if (failed) R.string.tags_auto_offline else R.string.tags_auto_none))
-                    else -> results!!.forEach { candidate ->
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onPick(candidate) }.padding(vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            NetThumb(candidate.coverUrl.replace("600x600bb", "100x100bb"), Modifier.size(52.dp).clip(RoundedCornerShape(10.dp)))
-                            Column(Modifier.padding(start = 12.dp)) {
-                                Text(candidate.title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(listOf(candidate.artist, candidate.album).filter { it.isNotBlank() }.joinToString(" · "),
-                                    fontSize = 13.sp, color = StonePalette.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(listOf(candidate.genre, candidate.year).filter { it.isNotBlank() }.joinToString(" · ") + "  ·  " +
-                                    stringResource(R.string.lyrics_auto_match, (candidate.confidence * 100).roundToInt()),
-                                    fontSize = 12.sp, color = if (candidate.confidence >= LyricsMatcher.CONFIDENT) StonePalette.Yellow else StonePalette.Muted)
-                            }
-                        }
+            Column(Modifier.heightIn(max = 460.dp)) {
+                StoneOfflineBanner()
+                StoneLoadContent(load, onBack = onDismiss, onRetry = { attempt++ },
+                    loading = { Column { Text(stringResource(R.string.tags_auto_searching), color = StonePalette.Muted)
+                        StoneSkeletonList(rows = 3, avatar = 52.dp) } },
+                    empty = { Text(stringResource(R.string.tags_auto_none)) }) { results ->
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                        results.forEach { candidate -> CandidateRow(candidate) { onPick(candidate) } }
                     }
                 }
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } })
+}
+
+@Composable private fun CandidateRow(candidate: TagCandidate, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        NetThumb(candidate.coverUrl.replace("600x600bb", "100x100bb"), Modifier.size(52.dp).clip(RoundedCornerShape(10.dp)))
+        Column(Modifier.padding(start = 12.dp)) {
+            Text(candidate.title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(listOf(candidate.artist, candidate.album).filter { it.isNotBlank() }.joinToString(" · "),
+                fontSize = 13.sp, color = StonePalette.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(listOf(candidate.genre, candidate.year).filter { it.isNotBlank() }.joinToString(" · ") + "  ·  " +
+                stringResource(R.string.lyrics_auto_match, (candidate.confidence * 100).roundToInt()),
+                fontSize = 12.sp, color = if (candidate.confidence >= LyricsMatcher.CONFIDENT) StonePalette.Yellow else StonePalette.Muted)
+        }
+    }
 }
 
 /** Small cover from the internet (100 px), loaded in the background. */

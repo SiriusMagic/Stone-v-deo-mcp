@@ -71,6 +71,7 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `MediaFileIo.kt` (175) Shared file access for the tag editors.
 - `Mp4Atoms.kt` (196) Pure MP4 box logic for metadata editing.
 - `Mp4MetadataWriter.kt` (177) Streams an MP4/M4V edit without loading the media into memory.
+- `TagFieldRules.kt` (28) Simple checks for the tag editors' fields, shown under the field that caused them.
 - `TagSuggestions.kt` (34) A possible set of tags for a song, with how sure Stone is that it is the same song (0-1).
 - `TitleCleaner.kt` (43) Leaves only the real song title in names copied from YouTube and similar sites:
 - `VideoMetadata.kt` (284) Comma separated keywords, stored as the MP4 `keyw` tag.
@@ -95,8 +96,8 @@ si es grande, busca con grep la función antes de leerlo entero.
 
 ## app/feature/library
 - `LibraryOrdering.kt` (35)
-- `LibraryScreen.kt` (213)
-- `LibraryViewModel.kt` (188) Refreshes which songs have lyrics (background, cached per file).
+- `LibraryScreen.kt` (220)
+- `LibraryViewModel.kt` (191) What the library screen shows.
 - `LibraryViewState.kt` (13) Library order shared by the sort sheet and automation (MCP mode), so both stay in sync.
 - `QuickActions.kt` (28) Single source of truth for home shortcuts.
 
@@ -105,7 +106,7 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `LandscapeLibraryHeading.kt` (39)
 - `LayoutSelector.kt` (53) Compact / list / "Grande" switch, icons only;
 - `LibraryContent.kt` (175) Callbacks used by long-press selection in the library lists.
-- `LibraryEmptyState.kt` (23)
+- `LibraryEmptyState.kt` (41) What an empty library tab shows («Estados y errores»):
 - `LibraryHeader.kt` (94)
 - `LibraryLayoutFrame.kt` (27) One content call site keeps the library alive when its surrounding layout changes.
 - `LibrarySearch.kt` (44)
@@ -119,7 +120,7 @@ si es grande, busca con grep la función antes de leerlo entero.
 
 ## app/feature/library/video
 - `VideoGridCard.kt` (208)
-- `VideoLibraryContent.kt` (133)
+- `VideoLibraryContent.kt` (135)
 - `VideoLibraryLayout.kt` (16) Presentation used by the portrait video library.
 - `VideoSelection.kt` (60) Long-press selection for video grids/lists (Videos, Shorts, Movies).
 
@@ -129,22 +130,22 @@ si es grande, busca con grep la función antes de leerlo entero.
 ## app/feature/player
 - `ActivityLookup.kt` (13) The Activity behind a Compose context (rotation, brightness, picture-in-picture).
 - `CompactPlayerControls.kt` (88)
-- `LandscapePlayerPanel.kt` (81)
-- `LandscapeVinylPlayer.kt` (194) One full turn of the record moves the song this far (like scratching a real vinyl).
+- `LandscapePlayerPanel.kt` (80)
+- `LandscapeVinylPlayer.kt` (192) One full turn of the record moves the song this far (like scratching a real vinyl).
 - `LibraryPlaybackPane.kt` (79)
 - `MiniPlayer.kt` (135)
 - `MiniPlayerOptionsPanel.kt` (64) Right-side options panel used only by the horizontal mini player.
 - `PlayerArtwork.kt` (57) Cover in the portrait player, in the shape chosen in Ajustes › Personalizado:
 - `PlayerProgress.kt` (72)
-- `PlayerScreen.kt` (266) Horizontal swipe changes tracks;
+- `PlayerScreen.kt` (265) Horizontal swipe changes tracks;
 - `SongTint.kt` (32) Colour taken from the current song's artwork, used by the queue and option sheets.
 
 ## app/feature/player/lyrics
 - `LyricPhrase.kt` (45) One phrase on a single line, left aligned.
-- `LyricsAutoSearch.kt` (67) "Buscar automáticamente":
+- `LyricsAutoSearch.kt` (74) "Buscar automáticamente":
 - `LyricsClock.kt` (91) The song's lyrics:
 - `LyricsFileSync.kt` (45) Copies saved lyrics into the song file itself (MP3 USLT, FLAC LYRICS, M4A ©lyr), so they travel with the file when it is shared or opened in another p
-- `LyricsSearchBrowser.kt` (118) Search engines offered as chips;
+- `LyricsSearchBrowser.kt` (125) Search engines offered as chips;
 - `LyricsSheet.kt` (227)
 - `LyricsWebExtractor.kt` (60) Finds the lyrics on the page open in the lyrics browser.
 - `PlayerLyricChip.kt` (89) Compact lyric window under the player controls:
@@ -157,15 +158,15 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `RecommendationsSheet.kt` (80) Songs to play after [current]:
 
 ## app/feature/player/tags
-- `AudioTagEditorSheet.kt` (157) "Editar etiquetas":
+- `AudioTagEditorSheet.kt` (160) "Editar etiquetas":
 - `MediaWriteGate.kt` (35) Runs a write action on a media file, first asking Android for write consent when the file comes from the device-wide MediaStore index (Android 11+).
-- `TagEditorParts.kt` (97) Full-screen editor frame:
-- `TagSuggestDialog.kt` (82) Results of "Completar etiquetas":
-- `VideoTagEditorSheet.kt` (157) "Editar información de video":
+- `TagEditorParts.kt` (107) Full-screen editor frame:
+- `TagSuggestDialog.kt` (92) Results of "Completar etiquetas":
+- `VideoTagEditorSheet.kt` (162) "Editar información de video":
 
 ## app/feature/player/video
 - `LandscapeVideoChrome.kt` (173) Which right-hand panel is open over the landscape video.
-- `LandscapeVideoPreviewPanel.kt` (312) Video-specific preview used by the horizontal library layout.
+- `LandscapeVideoPreviewPanel.kt` (302) Video-specific preview used by the horizontal library layout.
 - `PortraitVideoChrome.kt` (121) Portrait video controls:
 - `VideoControlPreferences.kt` (83) Secondary actions that can be shown below a video preview or player.
 - `VideoControlRow.kt` (114) Renders the user-configurable secondary video actions in their saved order.
@@ -198,7 +199,7 @@ si es grande, busca con grep la función antes de leerlo entero.
 ## app/feature/settings/look
 - `LookArtworkShape.kt` (55) Title and hint of each player artwork shape, in the order shown in Ajustes.
 - `LookBackgroundEditor.kt` (67) Background photo options:
-- `LookColorEditor.kt` (58) Mixer for the free accent colour:
+- `LookColorEditor.kt` (61) Mixer for the free accent colour:
 - `LookColorPalette.kt` (51) Touch palette:
 - `LookSettings.kt` (120) Ajustes › Personalizado:
 - `LookSettingsParts.kt` (96) Small building blocks shared by the Personalizado screens.
@@ -230,15 +231,19 @@ si es grande, busca con grep la función antes de leerlo entero.
 
 ## app/ui
 - `AutomationBridge.kt` (161) Registers the running UI as the automation host (so agents use the same view models as the buttons) and shows the confirmation dialog for actions that
-- `StoneApp.kt` (451) Mini player button:
+- `StoneApp.kt` (452) Mini player button:
 
 ## app/ui/components
+- `BurstHeart.kt` (133) Un corazoncito del estallido:
+- `SegmentBar.kt` (107) Reglas puras de la barra de segmentos (sin Compose), con pruebas.
 - `SleepTimerIndicator.kt` (101) Shows the active sleep timer using the sun by day and the moon by night.
 - `StoneArtwork.kt` (28)
 - `StoneAvatar.kt` (17) The chosen mascot (same as the home-screen icon), or the image the user picked in Personalizado.
 - `StoneIcon.kt` (53)
+- `StoneStates.kt` (231) What a screen is showing:
 
 ## app/ui/system
+- `Connectivity.kt` (58) Whether the phone has internet, for «Sin conexión» (copy of familia › Connectivity;
 - `ImmersiveSystemBarsController.kt` (416) The single owner of system-bar visibility for Stone's Activity and Compose dialog windows.
 - `ShakeDetector.kt` (53) Detects a deliberate shake from linear acceleration, not from the constant pull of gravity.
 - `VolumeOverlay.kt` (110) Compact volume card.
@@ -247,7 +252,7 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `LauncherIcon.kt` (78) Stone's mascots.
 - `StoneBackdrop.kt` (64) Theme backdrop:
 - `StoneLook.kt` (140) Accent colour that replaces Stone's gold everywhere (lines, highlights, active icons).
-- `StoneTheme.kt` (105) Accent ("dorado" by default);
+- `StoneTheme.kt` (106) Accent ("dorado" by default);
 
 ## core/
 - `HomeLayout.kt` (39) Pure window policy:

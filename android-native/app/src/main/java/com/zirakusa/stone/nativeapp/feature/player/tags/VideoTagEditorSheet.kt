@@ -26,6 +26,7 @@ import com.zirakusa.stone.core.Song
 import com.zirakusa.stone.nativeapp.R
 import com.zirakusa.stone.nativeapp.data.library.artwork.ArtworkLoader
 import com.zirakusa.stone.nativeapp.data.library.tags.MediaFileIo
+import com.zirakusa.stone.nativeapp.data.library.tags.TagFieldRules
 import com.zirakusa.stone.nativeapp.data.library.tags.VideoMetadataDocument
 import com.zirakusa.stone.nativeapp.data.library.tags.VideoMetadataDraft
 import com.zirakusa.stone.nativeapp.data.library.tags.VideoMetadataEditor
@@ -89,7 +90,10 @@ import java.util.Locale
         busy = false
     }
     fun save() = writeGate(song.uri) { saveNow() }
-    TagEditorScreen(R.string.video_edit_title, canSave = draft != original, busy = busy, onBack = close, onSave = ::save) {
+    val nameProblem = TagFieldRules.name(draft.title, original.title)
+    val dateProblem = TagFieldRules.date(draft.date, original.date)
+    TagEditorScreen(R.string.video_edit_title, canSave = draft != original && nameProblem == null && dateProblem == null,
+        busy = busy, onBack = close, onSave = ::save) {
         Box(Modifier.padding(top = 16.dp).fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(16.dp))
             .clickable { imagePicker.launch("image/*") }) {
             val bitmap = frame?.bitmap
@@ -118,18 +122,19 @@ import java.util.Locale
             }) { Text(stringResource(R.string.video_metadata_frame)) }
         }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 10.dp)) }
-        UnderlineField(R.string.tags_name, draft.title) { draft = draft.copy(title = it) }
+        UnderlineField(R.string.tags_name, draft.title, error = nameProblem.message()) { draft = draft.copy(title = it) }
         Row(Modifier.fillMaxWidth().padding(top = 18.dp).clickable { details = !details },
             verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.video_more_details), Modifier.weight(1f), color = StonePalette.Interactive,
                 fontWeight = FontWeight.Bold)
             Icon(if (details) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, tint = StonePalette.Interactive)
         }
-        if (details) {
+        if (details || dateProblem != null) {
             UnderlineField(R.string.video_metadata_author, draft.author) { draft = draft.copy(author = it) }
             UnderlineField(R.string.album, draft.album) { draft = draft.copy(album = it) }
             UnderlineField(R.string.video_metadata_genre, draft.genre) { draft = draft.copy(genre = it) }
-            UnderlineField(R.string.video_metadata_date, draft.date, R.string.video_metadata_date_hint) { draft = draft.copy(date = it) }
+            UnderlineField(R.string.video_metadata_date, draft.date, R.string.video_metadata_date_hint,
+                error = dateProblem.message()) { draft = draft.copy(date = it) }
             UnderlineField(R.string.video_metadata_keywords, draft.keywords, R.string.video_metadata_keywords_hint) {
                 draft = draft.copy(keywords = it)
             }

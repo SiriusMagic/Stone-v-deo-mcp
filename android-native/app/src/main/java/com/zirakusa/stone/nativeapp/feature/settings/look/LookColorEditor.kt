@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.stone.nativeapp.R
+import com.zirakusa.stone.nativeapp.ui.components.StoneFieldError
 import com.zirakusa.stone.nativeapp.ui.theme.StoneLook
 import com.zirakusa.stone.nativeapp.ui.theme.StonePalette
 
@@ -43,6 +44,8 @@ import com.zirakusa.stone.nativeapp.ui.theme.StonePalette
             label = { Text(stringResource(R.string.custom_hex)) },
             textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Monospace))
     }
+    StoneFieldError(if (hexError) stringResource(R.string.custom_hex_invalid) else null,
+        Modifier.padding(start = 68.dp))
     HueSlider(R.string.custom_hue, hue, 0f..360f, { hue = it; emit() })
     HueSlider(R.string.custom_saturation, saturation, 0f..1f, { saturation = it; emit() })
     HueSlider(R.string.custom_brightness, value, .25f..1f, { value = it; emit() })

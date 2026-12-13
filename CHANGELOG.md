@@ -1,3 +1,18 @@
+## Sin publicar
+
+- **Biblioteca vacía que dice qué hacer:** Música y Videos explican qué va ahí y traen el botón «Agregar música» /
+  «Agregar videos»; una búsqueda sin resultados lo dice y sugiere otras palabras (en Videos ya no dice «No hay videos»).
+- **Silueta de carga:** al abrir, mientras se lee el índice o se busca por primera vez, la biblioteca muestra la forma
+  de la lista o de la cuadrícula en vez de quedar en blanco o decir «No hay videos todavía».
+- **Si falla la búsqueda de archivos:** sin biblioteca, la pestaña muestra qué pasó con «Reintentar» y «Agregar…»; con
+  biblioteca, la línea roja de arriba trae «Reintentar». En Carpetas y Géneros sin videos ya no queda la lista en blanco.
+- **Errores junto al campo:** en Editar etiquetas y Editar información de video, borrar el nombre o escribir una fecha
+  que no es AAAA o AAAA-MM-DD avisa bajo el campo y no deja guardar; el color Hex de Personalizado dice cómo escribirlo.
+- **Buscar letras y Completar etiquetas:** silueta mientras buscan, franja «Sin conexión» arriba cuando no hay internet
+  y, si fallan, el motivo con «Volver» y «Reintentar». El navegador de letras también tiene la franja y «Reintentar».
+- Si la portada elegida en Completar etiquetas no se puede descargar, el editor lo dice (antes no pasaba nada).
+- Sin herramienta MCP nueva: son estados de pantalla, no cambian qué se puede hacer.
+
 # Stone Video 0.8.3
 
 - **Temas suaves:** los temas beige y taupe pierden el azul y el acento pasa a un dorado apagado, más descansado a la vista.

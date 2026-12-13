@@ -475,4 +475,14 @@
     <string name="hub_ipc_no_arka">Installiere Arka (Gateway Hub), um Stone Video zu verbinden.</string>
     <string name="hub_ipc_status_on">Über IPC verbunden</string>
     <string name="hub_ipc_status_off">Aus</string>
+    <string name="empty_songs_hint">Füge einen Ordner mit Musik hinzu oder aktiviere „Ganzes Gerät scannen“ in den Einstellungen.</string>
+    <string name="empty_videos_hint">Füge einen Ordner mit Videos hinzu oder aktiviere „Ganzes Gerät scannen“ in den Einstellungen.</string>
+    <string name="empty_add_music">Musik hinzufügen</string>
+    <string name="empty_add_videos">Videos hinzufügen</string>
+    <string name="no_results_videos">Keine Videos gefunden.</string>
+    <string name="search_empty_hint">Versuche einen anderen Namen, Künstler oder Ordner.</string>
+    <string name="tags_name_required">Der Name darf nicht leer sein.</string>
+    <string name="video_metadata_date_invalid">Schreibe das Datum als JJJJ oder JJJJ-MM-TT.</string>
+    <string name="custom_hex_invalid">Schreibe eine 6-stellige Farbe, z. B. #C5A65C.</string>
+    <string name="tags_cover_download_failed">Das Cover konnte nicht geladen werden. Prüfe die Verbindung und versuche es erneut.</string>
 </resources>
