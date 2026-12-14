@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="state_error_title">Etwas ist schiefgelaufen</string>
+    <string name="state_error_message">Das konnte nicht abgeschlossen werden. Du kannst zurückgehen oder es erneut versuchen.</string>
+    <string name="state_retry">Erneut versuchen</string>
+    <string name="state_offline">Keine Verbindung. Was Internet braucht, passiert, sobald du wieder online bist.</string>
+    <string name="state_loading">Wird geladen</string>
+</resources>

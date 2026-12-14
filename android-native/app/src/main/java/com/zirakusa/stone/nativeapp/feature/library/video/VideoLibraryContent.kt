@@ -36,7 +36,8 @@ import com.zirakusa.stone.nativeapp.feature.library.components.SelectionHeader
     compact: Boolean, videoLibraryLayout: VideoLibraryLayout,
     onVideoLibraryLayoutChange: (VideoLibraryLayout) -> Unit,
     onVideoOptions: (Song) -> Unit, onDelete: (Song) -> Unit, onTagsSaved: () -> Unit,
-    startInFolders: Boolean = false, shorts: Boolean = false, byGenre: Boolean = false) {
+    startInFolders: Boolean = false, shorts: Boolean = false, byGenre: Boolean = false,
+    searching: Boolean = false, onRetryScan: () -> Unit = {}) {
     // Carpetas groups by folder; Géneros by the video's genre tag (terror, romance…), untagged ones together.
     val noGenre = stringResource(R.string.genre_unknown)
     val groupOf: (Song) -> String = if (byGenre) { song -> song.genre.trim().ifBlank { noGenre } } else { song -> song.folder }
@@ -73,7 +74,8 @@ import com.zirakusa.stone.nativeapp.feature.library.components.SelectionHeader
                 Modifier.testTag("video-layout-toggle"))
         }
         when {
-            folderBrowser -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 18.dp)) {
+            // With no videos at all the folder list would be blank: the empty state below says what to do.
+            folderBrowser && videos.isNotEmpty() -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 18.dp)) {
                 items(videos.groupBy(groupOf).toList().sortedBy { (name, _) -> if (name == noGenre) "\uFFFF" else name.lowercase() },
                     key = { it.first }) { (folder, items) ->
                     Row(Modifier.fillMaxWidth().clickable { selectedFolder = folder; folderBrowser = false }
@@ -123,7 +125,7 @@ import com.zirakusa.stone.nativeapp.feature.library.components.SelectionHeader
                 }
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp)) {
                 item {
-                    if (!state.scanning) LibraryEmptyState(videos = true)
+                    LibraryEmptyState(state, videos = true, searching = searching, onAdd = onFolder, onRetryScan = onRetryScan)
                 }
             }
         }

@@ -41,13 +41,13 @@ import com.zirakusa.stone.nativeapp.feature.library.video.VideoLibraryLayout
     onVideoLibraryLayoutChange: (VideoLibraryLayout) -> Unit = {},
     onSetPlaylistCover: (String, Uri) -> Unit = { _, _ -> },
     onRestorePlaylistCover: (String) -> Unit = {},
-    selectionActions: LibrarySelectionActions = LibrarySelectionActions()) {
+    selectionActions: LibrarySelectionActions = LibrarySelectionActions(), onRetryScan: () -> Unit = {}) {
     val mediaSongs = songs.filter(tab::accepts)
     if (tab.isVideo) {
         VideoLibraryContent(mediaSongs, state, currentId, modifier, onPlay, onFolder,
             compact, videoLibraryLayout, onVideoLibraryLayoutChange, onVideoOptions, onDelete, selectionActions.onTagsSaved,
             startInFolders = tab == LibraryTab.Folders || tab == LibraryTab.Genres, shorts = tab == LibraryTab.Shorts,
-            byGenre = tab == LibraryTab.Genres)
+            byGenre = tab == LibraryTab.Genres, searching = searching, onRetryScan = onRetryScan)
         return
     }
     val visible = mediaSongs
@@ -88,9 +88,9 @@ import com.zirakusa.stone.nativeapp.feature.library.video.VideoLibraryLayout
                     }
                 }
             }
-            if (visible.isEmpty() && !state.scanning) item {
-                if (searching) Text(stringResource(R.string.no_results), Modifier.padding(vertical = 32.dp), color = StonePalette.Muted)
-                else LibraryEmptyState(videos = tab.isVideo)
+            if (visible.isEmpty()) item {
+                LibraryEmptyState(state, videos = false, searching = searching,
+                    onAdd = onFolder.takeIf { collection == null }, onRetryScan = onRetryScan)
             }
             if (songLayout == VideoLibraryLayout.GRID && !compact) {
                 // "Grande": two big covers per row.

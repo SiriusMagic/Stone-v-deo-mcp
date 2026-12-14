@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.zirakusa.stone.nativeapp.R
+import com.zirakusa.stone.nativeapp.data.library.tags.TagFieldRules
+import com.zirakusa.stone.nativeapp.ui.components.StoneFieldError
 import com.zirakusa.stone.nativeapp.ui.system.ImmersiveWindowEffect
 import com.zirakusa.stone.nativeapp.ui.theme.StonePalette
 
@@ -47,16 +49,24 @@ import com.zirakusa.stone.nativeapp.ui.theme.StonePalette
     }
 }
 
-/** Label above an underlined text field, as in the reference editor. */
+/** Label above an underlined text field, as in the reference editor; [error] shows right under it. */
 @Composable internal fun UnderlineField(label: Int, value: String, placeholder: Int? = null,
-    singleLine: Boolean = true, onChange: (String) -> Unit) {
+    singleLine: Boolean = true, error: String? = null, onChange: (String) -> Unit) {
     Text(stringResource(label), color = StonePalette.Muted, fontSize = 17.sp, fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(top = 22.dp))
-    TextField(value, onChange, Modifier.fillMaxWidth(), singleLine = singleLine,
+    TextField(value, onChange, Modifier.fillMaxWidth(), singleLine = singleLine, isError = error != null,
         placeholder = placeholder?.let { { Text(stringResource(it), color = StonePalette.Hint) } },
         colors = TextFieldDefaults.colors(focusedContainerColor = Color.Transparent,
             unfocusedContainerColor = Color.Transparent, focusedIndicatorColor = StonePalette.Interactive,
             unfocusedIndicatorColor = StonePalette.Border, cursorColor = StonePalette.Interactive))
+    StoneFieldError(error)
+}
+
+/** The person's words for a field problem found by [TagFieldRules]. */
+@Composable internal fun TagFieldRules.Problem?.message(): String? = when (this) {
+    null -> null
+    TagFieldRules.Problem.NAME_REQUIRED -> stringResource(R.string.tags_name_required)
+    TagFieldRules.Problem.DATE_FORMAT -> stringResource(R.string.video_metadata_date_invalid)
 }
 
 /** Read-only information row (duration, size, path). */

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="state_error_title">Algo deu errado</string>
+    <string name="state_error_message">Não foi possível concluir. Você pode voltar ou tentar de novo.</string>
+    <string name="state_retry">Tentar de novo</string>
+    <string name="state_offline">Sem conexão. O que precisar de internet será feito quando ela voltar.</string>
+    <string name="state_loading">Carregando</string>
+</resources>

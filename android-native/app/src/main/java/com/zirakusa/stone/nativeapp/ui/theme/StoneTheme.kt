@@ -27,7 +27,6 @@ object StonePalette {
     val Secondary = Color(0xFFA0A0A5)
     val Muted = Color(0xFF8B8B92)
     val Hint = Color(0xFF6B6B72)
-    val EmptyIcon = Color(0xFF2A2A35)
     val Purple = Color(0xFF3A2674)
     val Cover = Color(0xFF1C1A24)
     val PlayingCover = Color(0xFF4A4236)

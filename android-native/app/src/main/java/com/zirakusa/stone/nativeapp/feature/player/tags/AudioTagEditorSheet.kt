@@ -31,6 +31,7 @@ import com.zirakusa.stone.core.Song
 import com.zirakusa.stone.nativeapp.R
 import com.zirakusa.stone.nativeapp.data.library.tags.AudioTagEditor
 import com.zirakusa.stone.nativeapp.data.library.tags.AudioTags
+import com.zirakusa.stone.nativeapp.data.library.tags.TagFieldRules
 import com.zirakusa.stone.nativeapp.data.library.tags.MediaFileIo
 import com.zirakusa.stone.nativeapp.ui.components.StoneArtwork
 import com.zirakusa.stone.nativeapp.ui.theme.StonePalette
@@ -84,7 +85,8 @@ import java.io.ByteArrayOutputStream
             }
         }
     }
-    TagEditorScreen(R.string.tags_edit_title, canSave = supported && tags != original, busy = busy,
+    val nameProblem = TagFieldRules.name(tags.title, original.title)
+    TagEditorScreen(R.string.tags_edit_title, canSave = supported && tags != original && nameProblem == null, busy = busy,
         onBack = close, onSave = ::save) {
         val suggestion = remember(path) { suggestionFromFileName(path) }
         if (!suggestionDismissed && suggestion != null &&
@@ -108,12 +110,13 @@ import java.io.ByteArrayOutputStream
                         runCatching { com.zirakusa.stone.nativeapp.data.library.artwork.CoverDownloader.download(pick.coverUrl) }.getOrNull()
                     }
                     if (cover != null) { tags = tags.copy(cover = cover, removeCover = false); preview = BitmapFactory.decodeByteArray(cover, 0, cover.size) }
+                    else error = stoneResources.getString(R.string.tags_cover_download_failed)
                 }
             })
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 12.dp)) }
         if (!supported) Text(stringResource(R.string.tags_format_unsupported), color = StonePalette.Yellow,
             fontSize = 13.sp, modifier = Modifier.padding(top = 12.dp))
-        UnderlineField(R.string.tags_name, tags.title) { tags = tags.copy(title = it) }
+        UnderlineField(R.string.tags_name, tags.title, error = nameProblem.message()) { tags = tags.copy(title = it) }
         UnderlineField(R.string.artist, tags.artist, R.string.tags_artist_hint) { tags = tags.copy(artist = it) }
         UnderlineField(R.string.album, tags.album) { tags = tags.copy(album = it) }
         UnderlineField(R.string.genre, tags.genre) { tags = tags.copy(genre = it) }

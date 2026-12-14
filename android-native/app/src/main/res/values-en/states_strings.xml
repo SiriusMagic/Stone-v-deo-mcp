@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="state_error_title">Something went wrong</string>
+    <string name="state_error_message">It couldn\'t be completed. You can go back or try again.</string>
+    <string name="state_retry">Try again</string>
+    <string name="state_offline">No connection. Anything that needs the internet will happen when you are back online.</string>
+    <string name="state_loading">Loading</string>
+</resources>
