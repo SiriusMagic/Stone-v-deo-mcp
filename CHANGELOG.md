@@ -1,4 +1,4 @@
-## Sin publicar
+# Stone Video 0.8.4: estados y errores
 
 - **Biblioteca vacía que dice qué hacer:** Música y Videos explican qué va ahí y traen el botón «Agregar música» /
   «Agregar videos»; una búsqueda sin resultados lo dice y sugiere otras palabras (en Videos ya no dice «No hay videos»).
