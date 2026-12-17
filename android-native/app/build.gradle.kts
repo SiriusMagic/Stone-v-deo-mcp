@@ -76,4 +76,4 @@ dependencies {
     testImplementation("io.github.takahirom.roborazzi:roborazzi:1.79.0")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
-kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21) } }
+kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11) } }
