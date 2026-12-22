@@ -7,26 +7,26 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `MainActivity.kt` (138) Volume keys drive Stone's own overlay;
 
 ## app/automation/actions
-- `AutomationHost.kt` (93) What the running app offers to automation.
+- `AutomationHost.kt` (96) What the running app offers to automation.
 - `MetadataBatch.kt` (125) One item of a batch:
 - `MetadataEdits.kt` (177) Tag, lyrics and cover edits made by agents.
 - `StoneAction.kt` (85) How dangerous an action is;
 - `StoneActions.kt` (134) Catalogue of Stone actions, grouped by domain:
 - `StoneAgentActions.kt` (41) Tools that help agents help themselves:
-- `StoneAutomation.kt` (153) A CRITICAL action waiting for the user's answer on screen.
+- `StoneAutomation.kt` (161) A CRITICAL action waiting for the user's answer on screen.
 - `StoneBulkActions.kt` (81) Many songs at once:
 - `StoneGuide.kt` (55) Discovery help for agents:
 - `StoneJobs.kt` (125) Background batches for agents.
 - `StoneLibraryEditActions.kt` (161) Bulk tools:
 - `StoneLookActions.kt` (95) Appearance and settings actions:
-- `StoneMediaActions.kt` (225) Queue, equalizer, video and library-view actions (added in 1.6.7).
+- `StoneMediaActions.kt` (226) Queue, equalizer, video and library-view actions (added in 1.6.7).
 - `StoneMetadataActions.kt` (143) Tags, lyrics and covers of songs and videos:
 - `StoneSettingsActions.kt` (100) Favourites by id, playlist management, audio levels and the remaining Ajustes switches.
 - `StoneSolutions.kt` (104) Dictionary of solutions for agents, like a skill they can look up:
-- `StoneVideoActions.kt` (106) Stone Video 1.0.0 tools:
+- `StoneVideoActions.kt` (121) Stone Video 1.0.0 tools:
 
 ## app/automation/activity
-- `ActivityLog.kt` (74) Keeps the agents' activity on the phone, so the last calls and their errors are still there after Stone is closed and an agent can read them with ston
+- `ActivityLog.kt` (95) Keeps the agents' activity on the phone, so the last calls and their errors are still there after Stone is closed and an agent can read them with ston
 
 ## app/automation/auth
 - `AccessMode.kt` (17) What a caller may do (Arka has WRITE).
@@ -34,13 +34,13 @@ si es grande, busca con grep la función antes de leerlo entero.
 
 ## app/automation/ipc
 - `HubIpc.kt` (171) Copy of `familia` › hub (Inicio repo), the same in every app of the family;
-- `StoneMcp.kt` (101) Stone's tools for Arka (Gateway Hub):
+- `StoneMcp.kt` (103) Stone's tools for Arka (Gateway Hub):
 
 ## app/data/library
 - `NotificationAlarmReceiver.kt` (21) Fires the scheduled summary / reminder, and restores the alarms after a reboot or update.
 
 ## app/data/library/artwork
-- `ArtworkLoader.kt` (180) Only visible artwork is loaded.
+- `ArtworkLoader.kt` (191) Only visible artwork is loaded.
 - `CoverDownloader.kt` (78) Downloads a cover image from the internet (https only) and returns it as a JPEG of at most 1600 px, ready to embed in a file.
 
 ## app/data/library/lyrics
@@ -56,13 +56,13 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `NotificationScheduler.kt` (51) Ajustes › Notificaciones:
 
 ## app/data/library/scan
-- `DeviceMediaScanner.kt` (97) Runtime permission needed to read every song and video indexed by Android.
+- `DeviceMediaScanner.kt` (100) Runtime permission needed to read every song and video indexed by Android.
 - `FolderScanner.kt` (77) Uses Stone's selected SAF folder;
 - `ImportedLibraryStore.kt` (39) Legacy app-private media index kept so imports from older releases remain playable.
 - `LibraryCache.kt` (62) Disposable index only;
 - `LibraryRepository.kt` (111) Whole-device scanning is on and Android granted the media permission.
 - `NotMusic.kt` (16) Files other apps leave in Android's media index that are not music, such as their automatic backups ("AutoBackup_20261115_205503821", album "All data
-- `SongJson.kt` (59) Stable representation shared by the library cache and legacy app-private media index.
+- `SongJson.kt` (60) Stable representation shared by the library cache and legacy app-private media index.
 
 ## app/data/library/tags
 - `AudioMetadataReader.kt` (43) Port of Stone's metadata reader, without its React Native bridge.
@@ -97,11 +97,12 @@ si es grande, busca con grep la función antes de leerlo entero.
 
 ## app/data/video
 - `SubtitleFinder.kt` (97) Finds subtitle files next to a video by name («Peli.mp4» → «Peli.srt», «Peli.es.vtt»), without new permissions:
-- `VideoMemoryStore.kt` (77) A subtitle file the user linked to a video (picked with the system picker or found next to it).
-- `VideoPrivacyStore.kt` (95) Which videos are in the private folder and which folders the user hid.
+- `SubtitleImport.kt` (75) A chosen subtitle file is read once (at most [SubtitleText.MAX_BYTES]), turned into UTF-8 (UTF-16 with BOM and Latin-1 are understood) and kept as a s
+- `VideoMemoryStore.kt` (82) A subtitle file the user linked to a video (picked with the system picker or found next to it).
+- `VideoPrivacyStore.kt` (138) Which videos are in the private folder and which folders the user hid.
 
 ## app/feature/library
-- `LibraryOrdering.kt` (35)
+- `LibraryOrdering.kt` (42) The library list as shown:
 - `LibraryScreen.kt` (223) Every indexed file, private and hidden-folder ones included (only for Carpeta privada / Carpetas visibles).
 - `LibraryViewModel.kt` (191) What the library screen shows.
 - `LibraryViewState.kt` (13) Library order shared by the sort sheet and automation (MCP mode), so both stay in sync.
@@ -117,7 +118,7 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `LibraryLayoutFrame.kt` (27) One content call site keeps the library alive when its surrounding layout changes.
 - `LibrarySearch.kt` (44)
 - `LibrarySelection.kt` (85) "N seleccionado" header with back and select-all, shown after a long press.
-- `LibrarySheets.kt` (75)
+- `LibrarySheets.kt` (77) Newest first:
 - `LibrarySongRow.kt` (71)
 - `LibraryTabs.kt` (73) Stone Video:
 - `RecentlyDeletedSheet.kt` (116) Trash:
@@ -178,20 +179,20 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `PortraitVideoChrome.kt` (121) Portrait video controls:
 - `VideoControlPreferences.kt` (83) Secondary actions that can be shown below a video preview or player.
 - `VideoControlRow.kt` (114) Renders the user-configurable secondary video actions in their saved order.
-- `VideoGestureDetector.kt` (112) What the picture does with each kind of touch;
-- `VideoGestureIndicators.kt` (100) Brightness/volume:
-- `VideoGestures.kt` (147) Live horizontal seek:
+- `VideoGestureDetector.kt` (120) What the picture does with each kind of touch;
+- `VideoGestureIndicators.kt` (113) Brightness/volume:
+- `VideoGestures.kt` (154) Live horizontal seek:
 - `VideoOptionsSheet.kt` (223) Video ⋮ menu.
 - `VideoPlayers.kt` (131) Controls stay visible;
 - `VideoPreferences.kt` (81) How the video is fitted inside its available bounds.
 - `VideoSidePanels.kt` (144) ⋮ menu of the landscape video:
-- `VideoSubtitlePicker.kt` (85) Subtitles of the video that is playing:
+- `VideoSubtitlePicker.kt` (88) Subtitles of the video that is playing:
 - `VideoTimeline.kt` (142) A bounded, YouTube-like preview strip.
-- `VideoViewState.kt` (26) What a horizontal swipe on the picture does.
+- `VideoViewState.kt` (28) What a horizontal swipe on the picture does.
 
 ## app/feature/privatefolder
-- `PrivateFolderDialogs.kt` (82) Create a PIN (typed twice) or unlock with it.
-- `PrivateFolderSheet.kt` (79) Ajustes › Carpeta privada.
+- `PrivateFolderDialogs.kt` (85) Create a PIN (typed twice) or unlock with it.
+- `PrivateFolderSheet.kt` (157) While the private folder (or its PIN) is on screen, the error report takes no screenshot.
 
 ## app/feature/settings
 - `HubIpcSettings.kt` (99) Ajustes › «Conexión IPC con Gateway Hub» (FAMILIA.md §3):
@@ -210,7 +211,7 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `CrashReportCard.kt` (41) Ajustes › Diagnóstico:
 - `FeedbackFormParts.kt` (117) Visual pieces of the feedback form;
 - `FeedbackReport.kt` (166)
-- `ReportScreenshot.kt` (58) Captures what the user is looking at when they ask to report a problem, so they don't have to take a screenshot and attach it from the gallery.
+- `ReportScreenshot.kt` (60) Captures what the user is looking at when they ask to report a problem, so they don't have to take a screenshot and attach it from the gallery.
 
 ## app/feature/settings/look
 - `LookArtworkShape.kt` (55) Title and hint of each player artwork shape, in the order shown in Ajustes.
@@ -223,8 +224,8 @@ si es grande, busca con grep la función antes de leerlo entero.
 
 ## app/playback
 - `ExternalOpen.kt` (37) «Abrir con Stone» from another app (Luma, a file manager):
-- `StonePlaybackService.kt` (500) Sole owner of playback;
-- `StoneWidgetProvider.kt` (109) Home-screen player (4×2):
+- `StonePlaybackService.kt` (501) Sole owner of playback;
+- `StoneWidgetProvider.kt` (110) Home-screen player (4×2):
 
 ## app/playback/audio
 - `AndroidVolumeMapper.kt` (33) Conversion between Android's discrete STREAM_MUSIC levels and Stone's native 0..100% display.
@@ -234,13 +235,14 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `PlaybackVolumeBoost.kt` (164) A percentage above 100 maps to a logarithmic gain;
 
 ## app/playback/control
-- `PlaybackViewModel.kt` (725) [gain] is a software attenuation applied on top of Android's volume.
+- `PlaybackViewModel.kt` (780) [gain] is a software attenuation applied on top of Android's volume.
+- `PrivatePlayback.kt` (20) What Android's media controls get for a video in the private folder:
 - `RequestedItemGuard.kt` (26) Keeps the song the user just tapped as the current one while the player loads the new list.
 - `StoneEcoEngine.kt` (132) Lightweight playback policy.
-- `SubtitleControl.kt` (66) One entry of the subtitle list:
-- `SystemArtworkOverlay.kt` (108) Builds the artwork sent to Android's media controls without changing the artwork embedded in, or next to, the user's media file.
+- `SubtitleControl.kt` (104) One entry of the subtitle list:
+- `SystemArtworkOverlay.kt` (114) Builds the artwork sent to Android's media controls without changing the artwork embedded in, or next to, the user's media file.
 - `TrackTransitions.kt` (120) Song-to-song transitions on Stone's single player (no second decoder):
-- `VideoSession.kt` (162) Stone Video's per-video layer on the shared player:
+- `VideoSession.kt` (178) Stone Video's per-video layer on the shared player:
 
 ## app/playback/diagnostics
 - `AudioDiagnostics.kt` (213) Read-only audio tracing used while investigating volume changes.
@@ -248,8 +250,8 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `PerformanceDiagnostics.kt` (88) /proc exposes this count without allocating a stack trace for every thread.
 
 ## app/ui
-- `AutomationBridge.kt` (198) Registers the running UI as the automation host (so agents use the same view models as the buttons) and shows the confirmation dialog for actions that
-- `StoneApp.kt` (466) Mini player button:
+- `AutomationBridge.kt` (203) Registers the running UI as the automation host (so agents use the same view models as the buttons) and shows the confirmation dialog for actions that
+- `StoneApp.kt` (474) Mini player button:
 
 ## app/ui/components
 - `BurstHeart.kt` (133) Un corazoncito del estallido:
@@ -278,10 +280,12 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `LibraryVisibility.kt` (16) What the library (and therefore Arka) may see:
 - `LyricTimeline.kt` (33) Where playback is inside the lyrics:
 - `Lyrics.kt` (106) One word of an enhanced LRC line (`<mm:ss.xx>word`);
+- `MonotonicDeadline.kt` (35) Time since the phone started ([elapsedMs]) and which start it is ([boot];
 - `PinHash.kt` (54) The private folder's PIN is never stored:
 - `RefreshPolicy.kt` (21) Event-triggered only.
-- `Song.kt` (31) Optional artwork extracted from a Stone package.
+- `Song.kt` (35) Optional artwork extracted from a Stone package.
 - `SubtitleFiles.kt` (48) External subtitle files next to a video:
+- `SubtitleText.kt` (39) A subtitle file read as text before the player gets it:
 - `VideoGestureMath.kt` (109) Pure maths of Stone Video's gestures on the picture (no Compose), with tests.
 - `VideoKind.kt` (38) Pure rules that sort videos into Stone Video's tabs (Shorts, MV).
 - `VideoResume.kt` (51) Stone Video's own rule for «seguir donde lo dejaste», per video.

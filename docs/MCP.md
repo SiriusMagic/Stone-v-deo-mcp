@@ -44,12 +44,20 @@ limpiar título → buscar → validar artista/duración/versión → guardar �
   `set_bands` (las diez), `set_preset`.
 - **video**: `get`, `set_scale` (también `16_9` y `4_3`), `set_zoom` (1–4), `set_brightness`, `set_orientation`,
   `history` (vistos, con dónde se quedó cada uno), `resume_position`, `subtitles` y `set_subtitle` (`off`, `track:N`,
-  `file:N`; un archivo de otra carpeta solo lo importa el usuario), `set_swipe_mode` (`seek` o `track`).
-- **library**: `search`, `stats`, `rescan`, `get_sort`, `sort`, `browse`, `favorites`, `lyrics`, `hidden_folders`,
+  `file:N`; un archivo de otra carpeta solo lo importa el usuario), `set_swipe_mode` (`seek` o `track`),
+  `audio_tracks` y `set_audio_track` (`track:N`; pistas de idioma o comentario del video que suena).
+- **library**: `search`, `stats`, `rescan`, `get_sort`, `sort` (también `date_added`: lo último añadido primero),
+  `browse`, `favorites`, `lyrics`, `hidden_folders`,
   `hide_folder` (oculta o muestra una carpeta; no mueve ni borra nada).
 - **Carpeta privada: sin herramienta, a propósito.** Ninguna herramienta lista, abre, desbloquea ni nombra un video
   privado, ni ve el PIN (que solo se guarda como hash con sal). Las listas lo saltan y, si suena uno, `player_state` y
-  `player_queue` dicen `private: true` con título e id vacíos.
+  `player_queue` dicen `private: true` con título e id vacíos; `video_subtitles` y `video_audio_tracks` no responden
+  sobre él. El registro de actividad (`stone_activity`) borra cualquier llamada que nombre un video al volverse privado
+  y nunca guarda los argumentos de una que lo nombre. Las notificaciones, la pantalla de bloqueo y el widget solo dicen
+  «Video privado», sin portada.
+- **Sin herramienta, con motivo:** la guía de gestos (una tarjeta que aparece una sola vez sobre el primer video; no
+  cambia nada que un agente necesite) y «Olvidé el PIN» (exige el bloqueo de pantalla del teléfono, o una espera de
+  24 h si no lo tiene: solo la persona delante del teléfono puede hacerlo).
 - **playlist**: `list`, `create`, `add_songs`, `songs`, `remove_songs`, `play`.
 - **metadata**: `get` (canciones y vídeos, con letra), `update` (título, artista, álbum, género, portada desde
   `coverUrl`; en vídeos también descripción, fecha y palabras clave), `update_many` (muchos elementos con una sola

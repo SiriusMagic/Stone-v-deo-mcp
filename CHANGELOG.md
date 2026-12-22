@@ -30,15 +30,28 @@ Entre paréntesis, la frase de ejemplo para Arka y la herramienta MCP de cada fu
 - **Subtítulos de archivo (.srt, .vtt, .ass, .ssa):** ⋮ › Subtítulos lista los de dentro del video, los archivos con el
   mismo nombre junto a él («Peli.srt», «Peli.es.vtt») y «Importar archivo…» con el selector de Android. El archivo
   elegido se recuerda para ese video. En Android 13+ Android suele ocultar a las apps los archivos que no son
-  multimedia, así que la búsqueda por nombre puede no encontrar nada: «Importar» siempre funciona.
+  multimedia, así que la búsqueda por nombre puede no encontrar nada: «Importar» siempre funciona. El archivo se lee
+  una vez (máximo 5 MB; si pesa más, lo dice), se entiende en UTF-8, UTF-16 con BOM o Latin-1, y se guarda una copia en
+  UTF-8 dentro de la app: Stone Video no se queda con permiso permanente sobre el original (si tenía uno, lo devuelve)
+  y borra la copia anterior al cambiar o quitar el subtítulo.
   *(«¿Qué subtítulos tiene?» → `video_subtitles`; «Pon los subtítulos del archivo» → `video_set_subtitle`)*
 - **Carpeta privada con PIN** (Ajustes › Biblioteca › Carpeta privada; ⋮ › Mover a carpeta privada): el video sale de
-  la biblioteca, de las listas, del historial y de todo lo que ve Arka, y solo se ve con el PIN (4 a 8 cifras). El PIN
-  no se guarda: solo un hash PBKDF2 con sal; tras 5 fallos hay que esperar (30 s, luego más). **Los archivos se quedan
-  donde están: no se mueven, no se renombran y nada se borra.** No es cifrado: un gestor de archivos los sigue viendo.
-  «Olvidé el PIN» borra el PIN y devuelve los videos a la biblioteca. *Sin herramienta MCP ni intención en Arka, a
-  propósito: un agente nunca lista, abre, desbloquea ni nombra un video privado, ni ve el PIN. Si suena uno,
-  `player_state` y `player_queue` dicen `private: true` sin título ni id.*
+  la biblioteca, de las listas, del historial y de todo lo que ve Arka; dentro de Stone Video solo se abre desde la
+  carpeta privada con el PIN (4 a 8 cifras). **No es cifrado ni lo esconde del teléfono:** los archivos se quedan donde
+  están (no se mueven, no se renombran, nada se borra), la galería, otras apps y los gestores de archivos los siguen
+  viendo, y el PIN solo protege tanto como el bloqueo de pantalla del teléfono. Se avisa al crear el PIN. El PIN no se
+  guarda: solo un hash PBKDF2 con sal; tras 5 fallos hay que esperar (30 s, luego el doble, hasta 10 min). La espera se
+  mide con el tiempo desde que se encendió el teléfono, así que cambiar la hora no la acorta; si se reinicia, la espera
+  vuelve a empezar. **«Olvidé el PIN»** pide primero el bloqueo de pantalla del teléfono (la pantalla de Android para
+  confirmar el PIN, patrón o huella); si el teléfono no tiene bloqueo, empieza una espera de 24 h que se ve y se puede
+  cancelar, y solo al acabar deja borrar el PIN (los videos vuelven a la biblioteca). Mientras suena un video privado,
+  la notificación, la pantalla de bloqueo y el widget dicen «Video privado», sin título ni portada; al marcar privado un
+  video que está en la cola se cambia al momento, y al pasar a otro video (o al acabar el privado) los privados salen
+  de la cola y nunca se guardan en la cola recordada. Al volverse privado se borran sus imágenes de la memoria (Stone
+  Video no guarda miniaturas en disco) y cualquier rastro suyo en el registro de actividad de los agentes. La carpeta
+  privada y su PIN no salen en capturas ni en grabaciones (FLAG_SECURE) y el informe de errores no hace captura ahí.
+  *Sin herramienta MCP ni intención en Arka, a propósito: un agente nunca lista, abre, desbloquea ni nombra un video
+  privado, ni ve el PIN. Si suena uno, `player_state` y `player_queue` dicen `private: true` sin título ni id.*
 - **Carpetas visibles** (Ajustes › Biblioteca): apaga una carpeta y sus videos salen de la biblioteca (los archivos se
   quedan). *(«Oculta la carpeta de WhatsApp» → `library_hide_folder`; «¿Qué carpetas tengo ocultas?» →
   `library_hidden_folders`)*
@@ -47,11 +60,23 @@ Entre paréntesis, la frase de ejemplo para Arka y la herramienta MCP de cada fu
   tres grupos propios: Imagen y sonido (subtítulos, audio, encuadre, velocidad), Reproducción (modo, pausar al terminar,
   ventana flotante) y Archivo (información, carpeta privada, borrar). Mantener pulsado muestra «2×». Los toques que
   empiezan en el borde de la pantalla se dejan al gesto atrás de Android.
+- **Pista de audio también para Arka** (en el teléfono sigue en ⋮ › Audio): elegir idioma o comentario. *(«Pon el audio en inglés» → `video_audio_tracks` y
+  `video_set_audio_track`)*
+- **Ordenar por fecha de añadido** (Biblioteca › Ordenar): lo último que Android indexó primero; en carpetas elegidas
+  a mano, por la fecha del archivo. *(«Ordena por lo último añadido» → `library_sort` con `date_added`)*
+- **Bloqueo táctil de verdad:** con el candado puesto, ningún gesto sobre la imagen hace nada (ni tocar, ni deslizar,
+  ni mantener, ni pellizcar); solo funciona el candado.
+- **Guía de gestos:** la primera vez que se abre un video aparece una tarjeta con los gestos; «Entendido» la cierra para
+  siempre. *Sin herramienta MCP: es una ayuda de una sola vez.*
 - `stone_help` encuentra las herramientas nuevas por categoría (player, video, library).
 
 **Sin probar en un teléfono real** (solo pruebas automáticas y compilación): los gestos (deslizar, doble toque, zoom y
 movimiento con dos dedos), el zoom sobre la vista del reproductor, «Pausar al terminar este», la búsqueda de
-subtítulos por nombre y que se vean, el aviso de reanudar y las pantallas nuevas.
+subtítulos por nombre y que se vean, el aviso de reanudar y las pantallas nuevas, la pantalla de Android para confirmar
+el bloqueo y la espera de 24 h, que la notificación, la pantalla de bloqueo y el widget digan «Video privado», que
+FLAG_SECURE tape la carpeta privada en capturas, la conversión de subtítulos con archivos reales, la pista de audio, el
+orden por fecha de añadido y la guía de gestos. El bloqueo táctil está probado con toques simulados (deslizar en las
+dos direcciones); el zoom y mantener pulsado no se pudieron simular en la prueba.
 
 # Stone Video 0.8.4: estados y errores
 

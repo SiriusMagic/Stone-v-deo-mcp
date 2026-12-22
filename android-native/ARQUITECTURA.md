@@ -25,12 +25,14 @@ app/…/nativeapp/
 ├── playback/            Reproducción (sin interfaz)
 │   ├── StonePlaybackService.kt · StoneWidgetProvider.kt   ⚠ componentes de Android
 │   ├── control/         ViewModel, transiciones, motor Eco, portada del sistema, VideoSession (reanudar,
-│   │                    subtítulos, «Pausar al terminar este»), SubtitleControl
+│   │                    subtítulos, «Pausar al terminar este»), SubtitleControl y AudioTrackControl,
+│   │                    PrivatePlayback («Video privado» en notificación, bloqueo y widget)
 │   ├── audio/           Volumen, ecualizador, género
 │   └── diagnostics/
 ├── data/
 │   ├── persistence/     Base de datos y ajustes
-│   ├── video/           Historial y reanudar por video, subtítulos vinculados, carpeta privada y carpetas visibles
+│   ├── video/           Historial y reanudar por video, subtítulos vinculados (copia UTF-8, SubtitleImport),
+│   │                    carpeta privada (esperas medidas desde el arranque) y carpetas visibles
 │   └── library/
 │       ├── NotificationAlarmReceiver.kt                    ⚠ componente de Android
 │       ├── scan/ · user/ · tags/ · lyrics/ · artwork/ · web/ · notifications/

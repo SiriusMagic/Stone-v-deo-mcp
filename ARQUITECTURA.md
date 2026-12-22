@@ -14,7 +14,7 @@ Mapa archivo por archivo: [`android-native/MAP.md`](android-native/MAP.md).
 ```text
 stone-video/
 ├── ARQUITECTURA.md                 # Este árbol
-├── README.md · CHANGELOG.md
+├── README.md · CHANGELOG.md · ROADMAP.md (lo que falta)
 ├── docs/                           # Documentación, planes y migración a Kotlin
 │
 └── android-native/                 # App Android
