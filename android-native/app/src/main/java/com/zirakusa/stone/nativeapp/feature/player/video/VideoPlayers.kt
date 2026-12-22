@@ -9,7 +9,9 @@ import androidx.compose.foundation.background
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.core.graphics.get
 import androidx.compose.ui.viewinterop.AndroidView
@@ -67,19 +69,8 @@ internal fun enterVideoPictureInPicture(context: Context, player: Player?) {
     val controls = rememberPlaybackControls(song.id)
     val resolvedScale = rememberResolvedVideoScale(playback.player(), videoScale, true, song.id)
     Box(Modifier.fillMaxSize().background(Color.Black)) {
-        AndroidView(factory = { context ->
-            PlayerView(context).apply {
-                useController = false
-                resizeMode = resolvedScale.resizeMode
-                player = playback.player()
-            }
-        }, update = { it.player = playback.player(); it.resizeMode = resolvedScale.resizeMode },
-            modifier = Modifier.fillMaxSize())
-        VideoGestureOverlay(state, playback, Modifier.matchParentSize(), controls.toggle,
-            onDoubleTap = { leftSide ->
-                seekVideoBy(playback, progress, if (leftSide) -10_000L else 10_000L)
-            }, onPrevious = playback::previous, onNext = playback::next,
-        )
+        VideoSurface(playback, resolvedScale)
+        VideoGestureOverlay(state, playback, progress, Modifier.matchParentSize(), controls.toggle)
         LandscapeVideoChrome(song, state, progress, playback, controls.visible, onBack = close,
             onAudioOnly = { onAudioOnly(song) }, onScaleToggle = { onVideoScaleChange(videoScale.next()) },
             onTool = onTool)
@@ -95,19 +86,8 @@ internal fun enterVideoPictureInPicture(context: Context, player: Player?) {
     val controls = rememberPlaybackControls(song.id)
     val resolvedScale = rememberResolvedVideoScale(playback.player(), videoScale, false, song.id)
     Box(Modifier.fillMaxSize().background(Color.Black)) {
-        AndroidView(factory = { context ->
-            PlayerView(context).apply {
-                useController = false
-                resizeMode = resolvedScale.resizeMode
-                player = playback.player()
-            }
-        }, update = { it.player = playback.player(); it.resizeMode = resolvedScale.resizeMode },
-            modifier = Modifier.fillMaxSize())
-        VideoGestureOverlay(state, playback, Modifier.matchParentSize(), controls.toggle,
-            onDoubleTap = { leftSide ->
-                seekVideoBy(playback, progress, if (leftSide) -10_000L else 10_000L)
-            }, onPrevious = playback::previous, onNext = playback::next,
-        )
+        VideoSurface(playback, resolvedScale)
+        VideoGestureOverlay(state, playback, progress, Modifier.matchParentSize(), controls.toggle)
         PortraitVideoChrome(song, state, progress, playback, controls.visible, videoControls, onBack = back,
             onQueue = onQueue, onOptions = onOptions, onAudioOnly = { onAudioOnly(song) },
             onScaleToggle = { onVideoScaleChange(videoScale.next()) }, onSpeed = onSpeed)
@@ -121,6 +101,28 @@ internal data class VideoControlsState(val visible: Boolean, val toggle: () -> U
 @Composable internal fun rememberPlaybackControls(songId: String): VideoControlsState {
     var visible by remember(songId) { mutableStateOf(true) }
     return VideoControlsState(visible, { visible = !visible }, { visible = true })
+}
+
+/**
+ * The picture: [scale] frames it (16:9 and 4:3 use a fixed centred frame) and the pinch zoom of
+ * [VideoViewState] scales and moves the player view itself, clipped to the screen.
+ */
+@Composable internal fun VideoSurface(playback: PlaybackViewModel, scale: VideoScale) {
+    val zoom = VideoViewState.zoom
+    Box(Modifier.fillMaxSize().clipToBounds(), contentAlignment = Alignment.Center) {
+        AndroidView(factory = { context ->
+            PlayerView(context).apply {
+                useController = false
+                resizeMode = scale.resizeMode
+                player = playback.player()
+            }
+        }, update = {
+            it.player = playback.player(); it.resizeMode = scale.resizeMode
+            it.scaleX = zoom.scale; it.scaleY = zoom.scale
+            it.translationX = zoom.offsetX; it.translationY = zoom.offsetY
+        }, modifier = scale.frameRatio?.let { Modifier.aspectRatio(it) }
+            ?: Modifier.fillMaxSize())
+    }
 }
 
 internal fun seekVideoBy(playback: PlaybackViewModel, progress: Pair<Long, Long>, deltaMs: Long) {

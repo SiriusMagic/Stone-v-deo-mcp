@@ -90,7 +90,20 @@ import com.zirakusa.stone.nativeapp.ui.system.VolumeOverlay
     val configurationLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val libraryScreens = rememberSaveableStateHolder()
     val playerSheets = rememberPlayerSheetsState()
-    val state by library.state.collectAsStateWithLifecycle()
+    val fullState by library.state.collectAsStateWithLifecycle()
+    // Private videos and hidden folders leave everything the library, the player lists and Arka see.
+    val privacy by com.zirakusa.stone.nativeapp.data.video.VideoPrivacyStore.get(context).state.collectAsStateWithLifecycle()
+    val state = remember(fullState, privacy) {
+        val visible = com.zirakusa.stone.core.LibraryVisibility.visible(fullState.songs, privacy.privateIds, privacy.hiddenFolders)
+        if (visible === fullState.songs) fullState else {
+            val ids = visible.mapTo(HashSet()) { it.id }
+            fullState.copy(songs = visible, recentIds = fullState.recentIds.filter { it in ids })
+        }
+    }
+    LaunchedEffect(settingsStore) {
+        com.zirakusa.stone.nativeapp.feature.player.video.VideoViewState.swipeMode =
+            com.zirakusa.stone.nativeapp.feature.player.video.SwipeMode.fromKey(settingsStore.videoSwipeMode())
+    }
     val player by playback.state.collectAsStateWithLifecycle()
     AutomationBridge(playback, library, state, player, theme, language,
         onTheme = { theme = it; settingsStore.setTheme(it) },
@@ -127,7 +140,7 @@ import com.zirakusa.stone.nativeapp.ui.system.VolumeOverlay
         }
     }
     SideEffect { com.zirakusa.stone.nativeapp.feature.player.sheets.AudioOnlySelection.id = audioOnlyId }
-    val currentSong = (state.songs.find { it.id == player.currentId } ?: externalSong?.takeIf { it.id == player.currentId })?.let { song ->
+    val currentSong = (fullState.songs.find { it.id == player.currentId } ?: externalSong?.takeIf { it.id == player.currentId })?.let { song ->
         if (song.id == audioOnlyId && song.isVideo) song.copy(isVideo = false) else song
     }
     val videoPreviewSong = currentSong?.takeIf { it.isVideo }
@@ -298,6 +311,7 @@ import com.zirakusa.stone.nativeapp.ui.system.VolumeOverlay
                 },
                 onVideoControlChange = { videoControlRevision++ },
                 videoLibraryLayout = videoLibraryLayout,
+                allSongs = fullState.songs,
                 onVideoLibraryLayoutChange = {
                     videoLibraryLayout = it
                     settingsStore.setVideoLibraryLayout(it.key)

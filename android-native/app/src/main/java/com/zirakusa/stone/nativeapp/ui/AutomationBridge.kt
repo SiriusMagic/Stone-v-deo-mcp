@@ -33,6 +33,13 @@ import com.zirakusa.stone.nativeapp.playback.control.HardwareAcceleration
 import com.zirakusa.stone.nativeapp.playback.control.PlaybackState
 import com.zirakusa.stone.nativeapp.playback.control.PlaybackViewModel
 import com.zirakusa.stone.nativeapp.ui.system.ImmersiveWindowEffect
+import com.zirakusa.stone.nativeapp.data.persistence.StoneSettingsStore
+import com.zirakusa.stone.nativeapp.data.video.VideoMemoryStore
+import com.zirakusa.stone.nativeapp.data.video.VideoPrivacyStore
+import com.zirakusa.stone.nativeapp.feature.player.video.SwipeMode
+import com.zirakusa.stone.nativeapp.feature.player.video.VideoViewState
+import com.zirakusa.stone.nativeapp.playback.control.SubtitleControl
+import androidx.compose.runtime.remember
 
 /**
  * Registers the running UI as the automation host (so agents use the same view models as
@@ -52,6 +59,10 @@ import com.zirakusa.stone.nativeapp.ui.system.ImmersiveWindowEffect
     val currentLanguage by rememberUpdatedState(language)
     val setTheme by rememberUpdatedState(onTheme)
     val setLanguage by rememberUpdatedState(onLanguage)
+    val privacy = remember(context) { VideoPrivacyStore.get(context) }
+    val memory = remember(context) { VideoMemoryStore.get(context) }
+    val settings = remember(context) { StoneSettingsStore(context) }
+    val allSongs by rememberUpdatedState({ library.state.value.songs })
     DisposableEffect(playback, library) {
         val host = object : AutomationHost {
             override val playback get() = currentPlayback
@@ -116,6 +127,32 @@ import com.zirakusa.stone.nativeapp.ui.system.ImmersiveWindowEffect
                 HardwareAcceleration.entries.firstOrNull { it.key == key }?.let(playback::setHardwareAcceleration)
             }
             override fun setPlayWithOthers(enabled: Boolean) = playback.setPlayWithOthers(enabled)
+            override fun isPrivate(id: String) = id.isNotEmpty() && id in privacy.state.value.privateIds
+            override val videoHistory get() = memory.history.value
+            override val videoFolders get() = com.zirakusa.stone.core.LibraryVisibility.folders(
+                allSongs().filterNot { isPrivate(it.id) })
+            override val hiddenFolders get() = privacy.state.value.hiddenFolders
+            override fun setFolderHidden(folder: String, hidden: Boolean) = privacy.setFolderHidden(folder, hidden)
+            override fun setPauseAfterCurrent(enabled: Boolean) = playback.setPauseAfterCurrent(enabled)
+            override val videoZoom get() = VideoViewState.zoom.scale
+            override fun setVideoZoom(scale: Float): Boolean {
+                if (currentLibrary.songs.none { it.id == currentPlayback.currentId && it.isVideo }) return false
+                VideoViewState.zoom = com.zirakusa.stone.core.VideoZoom(scale.coerceIn(1f, 4f))
+                return true
+            }
+            override val swipeMode get() = VideoViewState.swipeMode.key
+            override fun setSwipeMode(key: String) {
+                VideoViewState.swipeMode = SwipeMode.fromKey(key); settings.setVideoSwipeMode(VideoViewState.swipeMode.key)
+            }
+            override fun subtitleChoices() = SubtitleControl.choices(playback.player(), playback.video.subtitleFiles.value,
+                playback.video.linkedSubtitle(currentPlayback.currentId))
+            override fun selectSubtitle(key: String): Boolean {
+                val id = currentPlayback.currentId
+                if (key == "off" && playback.video.linkedSubtitle(id) != null) playback.video.linkSubtitle(id, null)
+                return SubtitleControl.select(playback.player(), key, playback.video.subtitleFiles.value) { link ->
+                    playback.video.linkSubtitle(id, link)
+                }
+            }
             override fun setOrientation(key: String): Boolean {
                 val target = activity ?: return false
                 target.requestedOrientation = when (key) {

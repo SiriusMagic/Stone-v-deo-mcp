@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Stone Video 1.0.0: resume, history, gestures, subtitles, private and visible folders. -->
+<resources>
+    <string name="hidden_folders">Pastas visíveis</string>
+    <string name="hidden_folders_hint">Desligue uma pasta e os vídeos dela saem da biblioteca. Os arquivos não são movidos nem apagados.</string>
+    <string name="private_create_pin">Criar PIN</string>
+    <string name="private_empty">Ainda não há vídeos privados. Use ⋮ › Mover para pasta privada em um vídeo.</string>
+    <string name="private_enter_pin">Digite seu PIN</string>
+    <string name="private_folder">Pasta privada</string>
+    <string name="private_folder_hint">Estes vídeos não aparecem na biblioteca e o Arka não os vê. Os arquivos continuam no lugar: não é criptografia e um gerenciador de arquivos ainda os mostra.</string>
+    <string name="private_forgot_pin">Esqueci o PIN</string>
+    <string name="private_move">Mover para pasta privada</string>
+    <string name="private_move_action">Mover</string>
+    <string name="private_move_confirm">“%1$s” sairá da biblioteca e só aparecerá em Configurações › Pasta privada com seu PIN. O arquivo não é movido nem apagado.</string>
+    <string name="private_pin">PIN</string>
+    <string name="private_pin_again">Repita o PIN</string>
+    <string name="private_pin_hint">De 4 a 8 dígitos. Só é guardado um hash com sal do PIN, nunca o PIN.</string>
+    <string name="private_pin_invalid">O PIN deve ter de 4 a 8 dígitos.</string>
+    <string name="private_pin_mismatch">Os dois PINs não coincidem.</string>
+    <string name="private_pin_wrong">PIN incorreto.</string>
+    <string name="private_reset_action">Esquecer PIN</string>
+    <string name="private_reset_confirm">O PIN é removido e os vídeos privados voltam para a biblioteca. Nenhum arquivo é apagado.</string>
+    <string name="private_take_out">Tirar da pasta privada</string>
+    <string name="private_wait">Tentativas demais. Aguarde %1$d s.</string>
+    <string name="speed_normal">Normal</string>
+    <string name="subtitle_file_label">Arquivo: %1$s</string>
+    <string name="subtitle_import">Importar arquivo…</string>
+    <string name="subtitle_none_found">Não há arquivos de legenda com o mesmo nome ao lado do vídeo.</string>
+    <string name="subtitle_not_supported">Escolha um arquivo .srt, .vtt, .ass ou .ssa.</string>
+    <string name="video_history">Histórico de vídeos</string>
+    <string name="video_history_clear">Limpar histórico</string>
+    <string name="video_history_clear_confirm">Os vídeos vistos e onde cada um parou são esquecidos. Os vídeos não são alterados.</string>
+    <string name="video_history_empty">Você ainda não assistiu a vídeos.</string>
+    <string name="video_history_finished">Assistido</string>
+    <string name="video_menu_file">Arquivo</string>
+    <string name="video_menu_picture_sound">Imagem e som</string>
+    <string name="video_menu_playback">Reprodução</string>
+    <string name="video_pause_after_current">Pausar ao terminar este</string>
+    <string name="video_resumed_at">Você estava em %1$s</string>
+    <string name="video_scale_16_9">16:9 (quadro fixo)</string>
+    <string name="video_scale_4_3">4:3 (quadro fixo)</string>
+    <string name="video_start_over">Do início</string>
+    <string name="video_swipe_seek">Buscar (avançar e voltar)</string>
+    <string name="video_swipe_title">Deslizar para os lados</string>
+    <string name="video_swipe_track">Trocar de vídeo</string>
+    <string name="video_zoom_reset">toque para 1×</string>
+    <plurals name="hidden_folders_count">
+        <item quantity="one">%d vídeo</item>
+        <item quantity="many">%d vídeos</item>
+        <item quantity="other">%d vídeos</item>
+    </plurals>
+</resources>

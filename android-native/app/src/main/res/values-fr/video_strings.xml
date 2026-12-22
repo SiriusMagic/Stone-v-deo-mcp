@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Stone Video 1.0.0: resume, history, gestures, subtitles, private and visible folders. -->
+<resources>
+    <string name="hidden_folders">Dossiers visibles</string>
+    <string name="hidden_folders_hint">Désactivez un dossier et ses vidéos quittent la bibliothèque. Les fichiers ne sont ni déplacés ni supprimés.</string>
+    <string name="private_create_pin">Créer un code PIN</string>
+    <string name="private_empty">Aucune vidéo privée pour l’instant. Utilisez ⋮ › Déplacer vers le dossier privé sur une vidéo.</string>
+    <string name="private_enter_pin">Saisissez votre code PIN</string>
+    <string name="private_folder">Dossier privé</string>
+    <string name="private_folder_hint">Ces vidéos n’apparaissent pas dans la bibliothèque et Arka ne les voit pas. Les fichiers restent à leur place : ce n’est pas un chiffrement, un gestionnaire de fichiers les montre toujours.</string>
+    <string name="private_forgot_pin">Code PIN oublié</string>
+    <string name="private_move">Déplacer vers le dossier privé</string>
+    <string name="private_move_action">Déplacer</string>
+    <string name="private_move_confirm">« %1$s » quittera la bibliothèque et ne sera visible que dans Paramètres › Dossier privé avec votre code PIN. Le fichier n’est ni déplacé ni supprimé.</string>
+    <string name="private_pin">Code PIN</string>
+    <string name="private_pin_again">Répétez le code PIN</string>
+    <string name="private_pin_hint">4 à 8 chiffres. Seule une empreinte salée du code est enregistrée, jamais le code.</string>
+    <string name="private_pin_invalid">Le code PIN doit comporter 4 à 8 chiffres.</string>
+    <string name="private_pin_mismatch">Les deux codes ne correspondent pas.</string>
+    <string name="private_pin_wrong">Code PIN incorrect.</string>
+    <string name="private_reset_action">Oublier le code</string>
+    <string name="private_reset_confirm">Le code PIN est supprimé et les vidéos privées reviennent dans la bibliothèque. Aucun fichier n’est supprimé.</string>
+    <string name="private_take_out">Retirer du dossier privé</string>
+    <string name="private_wait">Trop d’essais. Attendez %1$d s.</string>
+    <string name="speed_normal">Normale</string>
+    <string name="subtitle_file_label">Fichier : %1$s</string>
+    <string name="subtitle_import">Importer un fichier…</string>
+    <string name="subtitle_none_found">Aucun fichier de sous-titres du même nom à côté de la vidéo.</string>
+    <string name="subtitle_not_supported">Choisissez un fichier .srt, .vtt, .ass ou .ssa.</string>
+    <string name="video_history">Historique des vidéos</string>
+    <string name="video_history_clear">Effacer l’historique</string>
+    <string name="video_history_clear_confirm">Les vidéos vues et l’endroit où chacune s’est arrêtée sont oubliés. Les vidéos ne sont pas touchées.</string>
+    <string name="video_history_empty">Vous n’avez encore regardé aucune vidéo.</string>
+    <string name="video_history_finished">Vu</string>
+    <string name="video_menu_file">Fichier</string>
+    <string name="video_menu_picture_sound">Image et son</string>
+    <string name="video_menu_playback">Lecture</string>
+    <string name="video_pause_after_current">Pause à la fin de celle-ci</string>
+    <string name="video_resumed_at">Vous étiez à %1$s</string>
+    <string name="video_scale_16_9">16:9 (cadre fixe)</string>
+    <string name="video_scale_4_3">4:3 (cadre fixe)</string>
+    <string name="video_start_over">Depuis le début</string>
+    <string name="video_swipe_seek">Avancer et reculer</string>
+    <string name="video_swipe_title">Balayage horizontal</string>
+    <string name="video_swipe_track">Changer de vidéo</string>
+    <string name="video_zoom_reset">touchez pour 1×</string>
+    <plurals name="hidden_folders_count">
+        <item quantity="one">%d vidéo</item>
+        <item quantity="many">%d vidéos</item>
+        <item quantity="other">%d vidéos</item>
+    </plurals>
+</resources>

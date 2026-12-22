@@ -101,7 +101,11 @@ data class PlaybackState(val ready: Boolean = false, val title: String = "", val
     /** Last duration set through "Tiempo personalizado", to prefill the picker. */
     val sleepCustomMinutes: Int = 30, val volumePercent: Int = 100,
     val audioMode: AudioMode = AudioMode.HIFI,
-    val hardwareAcceleration: HardwareAcceleration = HardwareAcceleration.AUTOMATIC)
+    val hardwareAcceleration: HardwareAcceleration = HardwareAcceleration.AUTOMATIC,
+    /** «Pausar al terminar este»: pauses once when the video (or song) that is playing ends. */
+    val pauseAfterCurrent: Boolean = false,
+    /** Where the current video was resumed («Seguías en…»); 0 when it started from the beginning. */
+    val resumedAtMs: Long = 0L)
 
 class PlaybackViewModel(application: Application) : AndroidViewModel(application) {
     private data class ArtworkSource(val uri: String, val modifiedMs: Long)
@@ -142,6 +146,8 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
     private var systemArtworkGeneration = 0L
     private val systemArtworkSources = mutableMapOf<String, ArtworkSource>()
     private var manualShuffle = false
+    /** Resume, history, subtitle files and «Pausar al terminar este» (Stone Video). */
+    internal val video = VideoSession(application, viewModelScope, { controller }, { publish() })
     private var originalQueueIds: List<String> = emptyList()
 
     private fun diagnosticState(player: Player? = controller): AudioDiagnostics.State {
@@ -154,6 +160,7 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
     private val listener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) = publish()
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            video.onTransition(mediaItem, reason)
             followGenre(mediaItem)
             publish()
             requestSystemArtwork()
@@ -190,10 +197,12 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
                 state = diagnosticState(controller))
         }
         override fun onIsPlayingChanged(isPlaying: Boolean) {
+            video.onPlayingChanged()
             AudioDiagnostics.log(getApplication(), "MediaController.onIsPlayingChanged($isPlaying)",
                 state = diagnosticState(controller))
         }
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            video.onPlayWhenReadyChanged(playWhenReady, reason)
             AudioDiagnostics.log(getApplication(),
                 "MediaController.onPlayWhenReadyChanged(ready=$playWhenReady,reason=$reason)",
                 state = diagnosticState(controller))
@@ -265,7 +274,8 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
             sleepFinishTrack = sleepFinishTrack, sleepFadeOut = sleepFadeOut,
             sleepCustomMinutes = sleepCustomMinutes,
             volumePercent = volumePercent, audioMode = audioMode,
-            hardwareAcceleration = hardwareAcceleration)
+            hardwareAcceleration = hardwareAcceleration,
+            pauseAfterCurrent = video.pauseAfterCurrent, resumedAtMs = video.resumedAtMs)
     }
 
     fun play(song: Song, songs: List<Song>) {
@@ -275,9 +285,11 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
         originalQueueIds = songs.map { it.id }
         manualShuffle = false
         requested.request(song.id)
+        video.remember(songs)
+        val start = video.startPosition(song)
         controller?.apply {
             shuffleModeEnabled = false
-            setMediaItems(songs.map(::mediaItem), index, 0)
+            setMediaItems(songs.map(::mediaItem), index, start)
             prepare()
             play()
         }
@@ -425,7 +437,7 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
     }
     fun seek(ms: Long) { controller?.seekTo(ms.coerceAtLeast(0)) }
     fun setSpeed(value: Float) {
-        speed = value.coerceIn(.5f, 2f)
+        speed = com.zirakusa.stone.core.PlaybackSpeed.normalize(value)
         data.put("speed", speed)
         controller?.setPlaybackSpeed(speed)
         publish()
@@ -581,7 +593,11 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
         it.currentPosition.coerceAtLeast(0) to it.duration.coerceAtLeast(0)
     } ?: (0L to 0L)
     fun player(): Player? = controller
+    fun setPauseAfterCurrent(enabled: Boolean) = video.setPauseAfterCurrent(enabled)
+    /** «Empezar desde el principio» on the resume banner. */
+    fun startOver() = video.startOver()
     fun persist() {
+        video.flush()
         val player = controller ?: return
         if (player.mediaItemCount == 0) {
             data.saveQueue(SavedPlayback(emptyList(), 0, 0L, false, Player.REPEAT_MODE_OFF))
@@ -628,6 +644,7 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
         if (songs.isEmpty()) return
         if (c.mediaItemCount == 0) { play(songs.first(), songs); return }
         prepareSystemArtworkSources(songs)
+        video.remember(songs)
         c.addMediaItems(c.currentMediaItemIndex + 1, songs.map(::mediaItem))
     }
 
@@ -637,8 +654,9 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
         // An extracted cover is a safe fallback while the derived watermark is
         // being prepared. Embedded artwork is loaded by ArtworkLoader below.
         if (song.artworkUri.isNotBlank()) metadata.setArtworkUri(song.artworkUri.toUri())
-        return MediaItem.Builder().setMediaId(song.id).setUri(song.uri)
-            .setMediaMetadata(metadata.build()).build()
+        if (song.isVideo) metadata.setMediaType(MediaMetadata.MEDIA_TYPE_VIDEO)
+        return video.attach(MediaItem.Builder().setMediaId(song.id).setUri(song.uri)
+            .setMediaMetadata(metadata.build()), song).build()
     }
 
     private fun prepareSystemArtworkSources(songs: List<Song>) {

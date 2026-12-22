@@ -4,6 +4,8 @@ import com.zirakusa.stone.core.Song
 import com.zirakusa.stone.nativeapp.data.library.user.StonePlaylist
 import com.zirakusa.stone.nativeapp.playback.control.AudioMode
 import com.zirakusa.stone.nativeapp.playback.control.PlaybackState
+import com.zirakusa.stone.nativeapp.playback.control.SubtitleChoice
+import com.zirakusa.stone.core.VideoWatch
 
 /**
  * What the running app offers to automation. Implemented by the UI with its existing view
@@ -67,4 +69,24 @@ interface AutomationHost {
     fun deletePlaylist(playlistId: String) {}
     fun setHardwareAcceleration(key: String) {}
     fun setPlayWithOthers(enabled: Boolean) {}
+
+    // Added in Stone Video 1.0.0.
+    /** A video of the private folder: tools never name it, list it or reveal it (nor the PIN). */
+    fun isPrivate(id: String): Boolean = false
+    /** Watched videos with their saved position, newest first (private ones included: callers filter). */
+    val videoHistory: List<VideoWatch> get() = emptyList()
+    /** Folders with videos (hidden ones too, private videos not counted) and the hidden set. */
+    val videoFolders: List<Pair<String, Int>> get() = emptyList()
+    val hiddenFolders: Set<String> get() = emptySet()
+    fun setFolderHidden(folder: String, hidden: Boolean) {}
+    fun setPauseAfterCurrent(enabled: Boolean) {}
+    val videoZoom: Float get() = 1f
+    /** 1-4×, centred. False when no video is on screen. */
+    fun setVideoZoom(scale: Float): Boolean = false
+    /** «seek» or «track». */
+    val swipeMode: String get() = "seek"
+    fun setSwipeMode(key: String) {}
+    /** Subtitles of the video that is playing (off, embedded tracks, files next to it). */
+    fun subtitleChoices(): List<SubtitleChoice> = emptyList()
+    fun selectSubtitle(key: String): Boolean = false
 }

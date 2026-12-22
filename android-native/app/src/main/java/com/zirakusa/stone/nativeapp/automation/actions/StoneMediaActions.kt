@@ -34,6 +34,7 @@ internal object StoneMediaActions {
         "latin" to ("Latín" to listOf(1, 3, 2, 0, 0, -1, 0, -1, 0, 3)))
     private val sortKeys = listOf("title", "artist", "album", "duration", "size", "mostplayed", "lyrics")
     private val repeatModes = listOf("off", "one", "all")
+    private val videoScales = listOf("auto", "fit", "zoom", "fill", "16_9", "4_3")
 
     private fun equalizer(): JSONObject {
         val playback = host().playback
@@ -58,8 +59,11 @@ internal object StoneMediaActions {
             JSONObject().put("size", playback.queue.size).put("currentIndex", playback.index)
                 .put("shuffle", playback.shuffle).put("repeat", repeatModes.getOrElse(playback.repeat) { "off" })
                 .put("queue", JSONArray(playback.queue.take(args.optInt("limit", 50).coerceIn(1, 300)).mapIndexed { index, entry ->
-                    JSONObject().put("index", index).put("songId", entry.id).put("title", entry.title)
-                        .put("artist", entry.artist).put("current", index == playback.index) }))
+                    // Private videos keep their place in the queue but never their name or id.
+                    val hidden = host().isPrivate(entry.id)
+                    JSONObject().put("index", index).put("songId", if (hidden) "" else entry.id)
+                        .put("title", if (hidden) "" else entry.title).put("artist", if (hidden) "" else entry.artist)
+                        .put("private", hidden).put("current", index == playback.index) }))
         },
         StoneAction("player.queue_play", "Jump to a position of the queue and play it.", ActionRisk.REVERSIBLE,
             listOf(ActionParam("index", "integer", "Queue index from player_queue.", true))) { args ->
@@ -136,12 +140,15 @@ internal object StoneMediaActions {
         },
         // ---- video / screen ----
         StoneAction("video.get", "Video settings: how the picture is fitted (scale) and the options available.", ActionRisk.READ) {
-            JSONObject().put("scale", host().videoScale).put("scales", JSONArray(listOf("auto", "fit", "zoom", "fill")))
+            JSONObject().put("scale", host().videoScale).put("scales", JSONArray(videoScales))
+                .put("zoom", host().videoZoom.toDouble()).put("swipeMode", host().swipeMode)
+                .put("pauseAfterCurrent", host().playback.pauseAfterCurrent)
                 .put("orientations", JSONArray(listOf("portrait", "landscape", "auto")))
                 .put("playingVideo", host().songs.firstOrNull { it.id == host().playback.currentId }?.isVideo == true)
         },
-        StoneAction("video.set_scale", "How the video fills the screen: auto, fit (whole picture), zoom (crop to fill) or fill (stretch).",
-            ActionRisk.REVERSIBLE, listOf(ActionParam("scale", "string", "Scale key.", true, listOf("auto", "fit", "zoom", "fill")))) { args ->
+        StoneAction("video.set_scale", "How the video fills the screen: auto, fit (whole picture), zoom (crop to fill), fill " +
+            "(stretch), 16_9 or 4_3 (a fixed 16:9 or 4:3 frame).",
+            ActionRisk.REVERSIBLE, listOf(ActionParam("scale", "string", "Scale key.", true, videoScales))) { args ->
             host().setVideoScale(args.getString("scale")); ok("Video scale ${args.getString("scale")}")
         },
         StoneAction("video.set_brightness", "Screen brightness while Stone is in front (the same control as swiping the left side of a video). " +

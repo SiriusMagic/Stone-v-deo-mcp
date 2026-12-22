@@ -16,6 +16,9 @@ import com.zirakusa.stone.nativeapp.R
 import com.zirakusa.stone.nativeapp.ui.components.StoneAvatar
 import com.zirakusa.stone.nativeapp.BuildConfig
 import com.zirakusa.stone.nativeapp.feature.player.video.VideoScale
+import com.zirakusa.stone.nativeapp.feature.player.video.VideoViewState
+import com.zirakusa.stone.nativeapp.feature.player.video.SwipeMode
+import com.zirakusa.stone.nativeapp.data.persistence.StoneSettingsStore
 import com.zirakusa.stone.nativeapp.ui.theme.StonePalette
 
 @Composable internal fun AboutDetail(onPage: (String) -> Unit) {
@@ -41,7 +44,7 @@ import com.zirakusa.stone.nativeapp.ui.theme.StonePalette
 }
 
 @Composable internal fun VideoSettingsDetail(scale: VideoScale,
-    onScaleChange: (VideoScale) -> Unit) {
+    onScaleChange: (VideoScale) -> Unit, store: StoneSettingsStore? = null) {
     Text(stringResource(R.string.video_settings_hint), color = StonePalette.Muted,
         modifier = Modifier.padding(bottom = 14.dp))
     Text(stringResource(R.string.video_scale), color = StonePalette.Yellow,
@@ -58,6 +61,23 @@ import com.zirakusa.stone.nativeapp.ui.theme.StonePalette
         }
         SettingsChoice(R.string.video_scale_fill, scale == VideoScale.FILL) {
             onScaleChange(VideoScale.FILL)
+        }
+        SettingsChoice(R.string.video_scale_16_9, scale == VideoScale.RATIO_16_9) {
+            onScaleChange(VideoScale.RATIO_16_9)
+        }
+        SettingsChoice(R.string.video_scale_4_3, scale == VideoScale.RATIO_4_3) {
+            onScaleChange(VideoScale.RATIO_4_3)
+        }
+    }
+    // Horizontal swipe: seek by default; changing video stays one tap away (here and the ⏮ ⏭ buttons).
+    Text(stringResource(R.string.video_swipe_title), color = StonePalette.Yellow,
+        fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 18.dp, bottom = 4.dp))
+    SettingsGroup {
+        SettingsChoice(R.string.video_swipe_seek, VideoViewState.swipeMode == SwipeMode.SEEK) {
+            VideoViewState.swipeMode = SwipeMode.SEEK; store?.setVideoSwipeMode(SwipeMode.SEEK.key)
+        }
+        SettingsChoice(R.string.video_swipe_track, VideoViewState.swipeMode == SwipeMode.TRACK) {
+            VideoViewState.swipeMode = SwipeMode.TRACK; store?.setVideoSwipeMode(SwipeMode.TRACK.key)
         }
     }
 }

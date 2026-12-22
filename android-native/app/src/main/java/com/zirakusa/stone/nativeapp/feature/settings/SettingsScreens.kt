@@ -82,11 +82,17 @@ private data class SettingsMenuSection(val title: Int, val items: List<SettingsM
                         SettingsMenuItem(Icons.Default.TravelExplore, stringResource(R.string.device_scan), "",
                             "biblioteca escanear automáticamente dispositivo permiso archivos música buscar", { onPage("library-scan") }),
                         SettingsMenuItem(Icons.Default.Delete, stringResource(R.string.recently_deleted), "",
-                            "biblioteca papelera eliminados restaurar", { onClose(); onLibrarySheet("deleted") })
+                            "biblioteca papelera eliminados restaurar", { onClose(); onLibrarySheet("deleted") }),
+                        SettingsMenuItem(Icons.Default.FolderOff, stringResource(R.string.hidden_folders), "",
+                            "biblioteca carpetas ocultar ocultas visibles mostrar", { onClose(); onLibrarySheet("hidden-folders") }),
+                        SettingsMenuItem(Icons.Default.Lock, stringResource(R.string.private_folder), "",
+                            "biblioteca carpeta privada pin ocultar secreto", { onClose(); onLibrarySheet("private") })
                     )),
                     SettingsMenuSection(R.string.settings_section_video, listOf(
                         SettingsMenuItem(Icons.Default.Movie, stringResource(R.string.video_settings), "",
-                            "vídeo video inmersivo pantalla horizontal encuadre escala controles iconos", { onPage("video") })
+                            "vídeo video inmersivo pantalla horizontal encuadre escala controles iconos deslizar buscar", { onPage("video") }),
+                        SettingsMenuItem(Icons.Default.History, stringResource(R.string.video_history), "",
+                            "vídeo video historial vistos recientes continuar reanudar", { onClose(); onLibrarySheet("history") })
                     )),
                     SettingsMenuSection(R.string.settings_section_notifications, listOf(
                         SettingsMenuItem(Icons.Default.Notifications, stringResource(R.string.settings_section_notifications), "",
@@ -162,7 +168,7 @@ private data class SettingsMenuSection(val title: Int, val items: List<SettingsM
                     "immersive" -> ImmersiveSettingsDetail(immersiveEnabled, onImmersiveEnabledChange)
                     // Framing and the icon row live together in one Vídeo section.
                     "video", "video-controls" -> {
-                        VideoSettingsDetail(videoScale, onVideoScaleChange)
+                        VideoSettingsDetail(videoScale, onVideoScaleChange, store)
                         Text(stringResource(R.string.video_controls), color = StonePalette.Yellow,
                             fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 22.dp, bottom = 6.dp))
                         VideoControlSettingsDetail(store, onVideoControlChange)

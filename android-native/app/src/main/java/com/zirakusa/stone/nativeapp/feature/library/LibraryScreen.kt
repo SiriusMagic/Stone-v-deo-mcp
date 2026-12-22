@@ -76,7 +76,9 @@ private val legacyDefinitions = listOf(
     onImmersiveEnabledChange: (Boolean) -> Unit = {},
     shakeToReport: Boolean = true,
     onShakeToReportChange: (Boolean) -> Unit = {},
-    onRetryScan: () -> Unit = {}) {
+    onRetryScan: () -> Unit = {},
+    /** Every indexed file, private and hidden-folder ones included (only for Carpeta privada / Carpetas visibles). */
+    allSongs: List<Song> = state.songs) {
     var query by rememberSaveable { mutableStateOf("") }
     var tab by rememberSaveable { mutableStateOf(LibraryTab.Videos) }
     var collection by rememberSaveable { mutableStateOf<String?>(null) }
@@ -191,7 +193,8 @@ private val legacyDefinitions = listOf(
     }
     LibrarySheets(sheet,
         sort, descending, { sort = it; sheet = null }, { descending = !descending },
-        { sheet = null }, state.deletedSongs, onRestoreDeleted, onDeletePermanently, onMarkPurged)
+        { sheet = null }, state.deletedSongs, onRestoreDeleted, onDeletePermanently, onMarkPurged,
+        visibleSongs = state.songs, allSongs = allSongs, playVideo = onPlay)
     if (settingsSheetVisible) SettingsPanel(theme, onThemeChange, language, onLanguageChange,
         settingsStore, settingsPage, onSettingsPage, { onSettingsSheetVisible(false) },
         { sheet = it }, playbackViewModel, landscapeLayoutMode = landscapeLayoutMode,

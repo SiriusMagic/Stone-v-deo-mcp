@@ -34,23 +34,27 @@ import com.zirakusa.stone.nativeapp.playback.control.PlaybackViewModel
 import com.zirakusa.stone.nativeapp.ui.system.ImmersiveWindowEffect
 import com.zirakusa.stone.nativeapp.ui.theme.StonePalette
 import com.zirakusa.stone.nativeapp.feature.player.sheets.PlayerTool
+import com.zirakusa.stone.nativeapp.feature.privatefolder.MoveToPrivateDialog
 
 private val PanelColor = Color(0xFF0E0D12)
 
 /**
- * Video ⋮ menu. Portrait: bottom sheet. Landscape: right side panel so the video stays
- * visible on the left. Items: floating window, scale, repeat, subtitles, audio track,
- * playlist, information (tag editor) and delete.
+ * Video ⋮ menu. Portrait: bottom sheet. Landscape: right side panel so the video stays visible on the left.
+ * Stone Video's own grouping: picture and sound first (subtitles, audio, framing, speed), then playback
+ * (repeat, «Pausar al terminar este», floating window), then the file (information, private folder, delete).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable internal fun VideoOptionsSheet(state: PlaybackState, song: Song, playback: PlaybackViewModel,
     landscape: Boolean, videoScale: VideoScale?, onVideoScaleChange: (VideoScale) -> Unit,
     onSelect: (PlayerTool) -> Unit, onClose: () -> Unit) {
     val player = playback.player()
-    var picker by remember { mutableStateOf<Int?>(null) }
+    var audioPicker by remember { mutableStateOf(false) }
+    var subtitlePicker by remember { mutableStateOf(false) }
+    var privateFolder by remember { mutableStateOf(false) }
     val content: @Composable () -> Unit = {
         VideoOptionsContent(state, song, player, videoScale, onVideoScaleChange, onSelect,
-            onPickTrack = { picker = it })
+            onAudio = { audioPicker = true }, onSubtitles = { subtitlePicker = true },
+            onPauseAfter = playback::setPauseAfterCurrent, onPrivate = { privateFolder = true })
     }
     if (landscape) {
         Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false,
@@ -72,76 +76,102 @@ private val PanelColor = Color(0xFF0E0D12)
             content()
         }
     }
-    picker?.let { type ->
-        TrackPickerDialog(player, type) { picker = null }
-    }
+    if (audioPicker) TrackPickerDialog(player, C.TRACK_TYPE_AUDIO) { audioPicker = false }
+    if (subtitlePicker) VideoSubtitlePicker(song, playback) { subtitlePicker = false }
+    if (privateFolder) MoveToPrivateDialog(song, onDone = { moved -> privateFolder = false; if (moved) onClose() })
 }
 
 @Composable private fun VideoOptionsContent(state: PlaybackState, song: Song, player: Player?,
     videoScale: VideoScale?, onVideoScaleChange: (VideoScale) -> Unit, onSelect: (PlayerTool) -> Unit,
-    onPickTrack: (Int) -> Unit) {
-    val height = player?.videoSize?.height ?: 0
-    val tracks = player?.currentTracks ?: Tracks.EMPTY
-    LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(start = 24.dp, end = 16.dp, bottom = 28.dp)) {
+    onAudio: () -> Unit, onSubtitles: () -> Unit, onPauseAfter: (Boolean) -> Unit, onPrivate: () -> Unit) {
+    val playing = song.id == state.currentId
+    val width = player?.videoSize?.width?.takeIf { playing && it > 0 } ?: song.width
+    val height = player?.videoSize?.height?.takeIf { playing && it > 0 } ?: song.height
+    val tracks = if (playing) player?.currentTracks ?: Tracks.EMPTY else Tracks.EMPTY
+    LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(start = 20.dp, end = 12.dp, bottom = 28.dp)) {
         item {
-            Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(song.title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 2,
                         overflow = TextOverflow.Ellipsis, color = Color.White)
-                    Text(listOfNotNull(height.takeIf { it > 0 }?.let { "${it}P" },
-                        formatVideoDuration(song.durationMs)).joinToString(" | "),
-                        color = StonePalette.Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+                    // Own format: duration first, then the full picture size.
+                    Text(listOfNotNull(formatVideoDuration(song.durationMs),
+                        if (width > 0 && height > 0) "$width × $height" else null).joinToString("  ·  "),
+                        color = StonePalette.Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 3.dp))
                 }
                 IconButton(onClick = { onSelect(PlayerTool.Share) }) {
                     Icon(Icons.Default.Share, stringResource(R.string.share), tint = Color.White)
                 }
             }
-            HorizontalDivider(color = StonePalette.Border)
         }
-        item { OptionRow(Icons.Default.PictureInPictureAlt, stringResource(R.string.floating_window)) { onSelect(PlayerTool.FloatingWindow) } }
+        item { GroupTitle(R.string.video_menu_picture_sound) }
+        if (playing) item {
+            OptionRow(Icons.Default.Subtitles, stringResource(R.string.subtitles),
+                selectedTrackLabel(tracks, C.TRACK_TYPE_TEXT) ?: stringResource(R.string.track_off), onSubtitles)
+        }
+        if (playing) item {
+            OptionRow(Icons.Default.Audiotrack, stringResource(R.string.audio_track),
+                selectedTrackLabel(tracks, C.TRACK_TYPE_AUDIO) ?: "—", onAudio)
+        }
         if (videoScale != null) item {
-            OptionRow(Icons.Default.AspectRatio, stringResource(R.string.video_scale_toggle), scaleLabel(videoScale)) {
+            OptionRow(Icons.Default.Crop, stringResource(R.string.video_scale_toggle), scaleLabel(videoScale)) {
                 onVideoScaleChange(videoScale.next())
             }
         }
+        if (playing) item {
+            OptionRow(Icons.Default.Speed, stringResource(R.string.speed), "${"%.1f".format(java.util.Locale.ROOT, state.speed)}×") {
+                onSelect(PlayerTool.Speed)
+            }
+        }
+        item { GroupTitle(R.string.video_menu_playback) }
         item {
-            OptionRow(Icons.Default.Repeat, stringResource(R.string.play_mode), stringResource(when (state.repeat) {
+            OptionRow(Icons.Default.Loop, stringResource(R.string.play_mode), stringResource(when (state.repeat) {
                 Player.REPEAT_MODE_ONE -> R.string.repeat_one
                 Player.REPEAT_MODE_ALL -> R.string.repeat_all
                 else -> R.string.repeat_off
             })) { player?.let { it.repeatMode = (it.repeatMode + 1) % 3 } }
         }
-        item {
-            OptionRow(Icons.Default.ClosedCaption, stringResource(R.string.subtitles),
-                selectedTrackLabel(tracks, C.TRACK_TYPE_TEXT) ?: stringResource(R.string.track_off)) { onPickTrack(C.TRACK_TYPE_TEXT) }
+        if (playing) item {
+            Row(Modifier.fillMaxWidth().clickable { onPauseAfter(!state.pauseAfterCurrent) }.padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.PauseCircleOutline, null, tint = Color(0xFFCFCBD6), modifier = Modifier.size(22.dp))
+                Text(stringResource(R.string.video_pause_after_current), Modifier.weight(1f).padding(horizontal = 16.dp),
+                    color = Color.White, fontSize = 15.sp)
+                Switch(state.pauseAfterCurrent, onCheckedChange = onPauseAfter)
+            }
         }
-        item {
-            OptionRow(Icons.Default.GraphicEq, stringResource(R.string.audio_track),
-                selectedTrackLabel(tracks, C.TRACK_TYPE_AUDIO) ?: "—") { onPickTrack(C.TRACK_TYPE_AUDIO) }
-        }
-        item { HorizontalDivider(Modifier.padding(vertical = 6.dp), color = StonePalette.Border) }
-        item { OptionRow(Icons.Default.Edit, stringResource(R.string.information)) { onSelect(PlayerTool.Tags) } }
-        item { OptionRow(Icons.Default.Delete, stringResource(R.string.delete)) { onSelect(PlayerTool.Delete) } }
+        item { OptionRow(Icons.Default.PictureInPicture, stringResource(R.string.floating_window)) { onSelect(PlayerTool.FloatingWindow) } }
+        item { GroupTitle(R.string.video_menu_file) }
+        item { OptionRow(Icons.Default.Info, stringResource(R.string.information)) { onSelect(PlayerTool.Tags) } }
+        item { OptionRow(Icons.Default.Lock, stringResource(R.string.private_move)) { onPrivate() } }
+        item { OptionRow(Icons.Default.DeleteOutline, stringResource(R.string.delete)) { onSelect(PlayerTool.Delete) } }
     }
+}
+
+@Composable private fun GroupTitle(label: Int) {
+    Text(stringResource(label).uppercase(), color = StonePalette.Yellow, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+        letterSpacing = 1.2.sp, modifier = Modifier.padding(top = 14.dp, bottom = 2.dp))
 }
 
 @Composable private fun OptionRow(icon: ImageVector, label: String, value: String? = null, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 16.dp),
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = Color(0xFFCFCBD6), modifier = Modifier.size(24.dp))
-        Text(label, Modifier.weight(1f).padding(horizontal = 18.dp), color = Color.White, fontSize = 16.sp,
+        Icon(icon, null, tint = Color(0xFFCFCBD6), modifier = Modifier.size(22.dp))
+        Text(label, Modifier.weight(1f).padding(horizontal = 16.dp), color = Color.White, fontSize = 15.sp,
             maxLines = 1, overflow = TextOverflow.Ellipsis)
-        value?.let { Text(it, color = StonePalette.Muted, fontSize = 14.sp, maxLines = 1,
-            overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 160.dp)) }
+        value?.let { Text(it, color = StonePalette.Muted, fontSize = 13.sp, maxLines = 1,
+            overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 150.dp)) }
     }
 }
 
-@Composable private fun scaleLabel(scale: VideoScale) = stringResource(when (scale) {
-    VideoScale.AUTO -> R.string.video_scale_short_auto
-    VideoScale.FIT -> R.string.video_scale_short_fit
-    VideoScale.ZOOM -> R.string.video_scale_short_zoom
-    VideoScale.FILL -> R.string.video_scale_short_fill
-})
+@Composable internal fun scaleLabel(scale: VideoScale) = when (scale) {
+    VideoScale.AUTO -> stringResource(R.string.video_scale_short_auto)
+    VideoScale.FIT -> stringResource(R.string.video_scale_short_fit)
+    VideoScale.ZOOM -> stringResource(R.string.video_scale_short_zoom)
+    VideoScale.FILL -> stringResource(R.string.video_scale_short_fill)
+    VideoScale.RATIO_16_9 -> "16:9"
+    VideoScale.RATIO_4_3 -> "4:3"
+}
 
 private fun trackLabel(group: Tracks.Group, index: Int, position: Int): String {
     val format = group.getTrackFormat(index)
@@ -161,18 +191,13 @@ private fun selectedTrackLabel(tracks: Tracks, type: Int): String? {
     return null
 }
 
-/** Lists the tracks of [type]; subtitles also offer "off". */
+/** Lists the tracks of [type] (audio; subtitles use VideoSubtitlePicker). */
 @Composable private fun TrackPickerDialog(player: Player?, type: Int, close: () -> Unit) {
     val groups = player?.currentTracks?.groups?.filter { it.type == type }.orEmpty()
     AlertDialog(onDismissRequest = close, containerColor = PanelColor,
-        title = { ImmersiveWindowEffect(); Text(stringResource(if (type == C.TRACK_TYPE_TEXT) R.string.subtitles else R.string.audio_track)) },
+        title = { ImmersiveWindowEffect(); Text(stringResource(R.string.audio_track)) },
         text = {
             Column {
-                if (type == C.TRACK_TYPE_TEXT) TextButton(onClick = {
-                    player?.let { it.trackSelectionParameters = it.trackSelectionParameters.buildUpon()
-                        .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build() }
-                    close()
-                }) { Text(stringResource(R.string.track_off)) }
                 if (groups.isEmpty()) Text(stringResource(R.string.track_none), color = StonePalette.Muted)
                 var position = 0
                 groups.forEach { group ->

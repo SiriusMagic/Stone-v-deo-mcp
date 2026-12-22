@@ -108,7 +108,7 @@ class StoneSettingsStore(context: Context) {
     fun setHardwareAcceleration(value: String) = db.setSetting("hardwareAcceleration",
         value.takeIf { it in setOf("automatic", "disabled", "decoding", "full", "adaptive") } ?: "automatic")
     fun setVideoScale(value: String) = db.setSetting("videoScale",
-        value.takeIf { it in setOf("auto", "fit", "zoom", "fill") } ?: "auto")
+        value.takeIf { it in setOf("auto", "fit", "zoom", "fill", "16_9", "4_3") } ?: "auto")
     fun setVideoLibraryLayout(value: String) = db.setSetting("videoLibraryLayout",
         value.takeIf { it in setOf("grid", "list", "compact") } ?: "grid")
     fun setDeviceScan(value: Boolean) = db.setSetting("deviceScan", value.toString())
@@ -132,6 +132,9 @@ class StoneSettingsStore(context: Context) {
     }
     fun setVideoControlOrder(order: List<String>) =
         db.setSetting("video.control.order", JSONArray(order.distinct()).toString())
+    /** Horizontal swipe on a video: «seek» (buscar, by default) or «track» (cambiar de video). */
+    fun videoSwipeMode() = db.setting("video.swipeMode", "seek")
+    fun setVideoSwipeMode(value: String) = db.setSetting("video.swipeMode", if (value == "track") "track" else "seek")
     fun lastVideoPreviewId() = db.setting("video.lastPreviewId", "")
     fun setLastVideoPreviewId(id: String) = db.setSetting("video.lastPreviewId", id)
 

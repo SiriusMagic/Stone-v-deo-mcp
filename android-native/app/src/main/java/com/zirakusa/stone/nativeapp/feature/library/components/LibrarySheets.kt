@@ -25,11 +25,27 @@ enum class LibrarySort(val label: Int) { Title(R.string.sort_title), Artist(R.st
     onSort: (LibrarySort) -> Unit, onReverse: () -> Unit, dismiss: () -> Unit,
     deleted: List<Song>, restoreDeleted: (Song) -> Unit,
     deletePermanently: (List<Song>, (List<Song>) -> Unit) -> Unit = { _, _ -> },
-    markPurged: (List<Song>) -> Unit = {}) {
+    markPurged: (List<Song>) -> Unit = {},
+    visibleSongs: List<Song> = emptyList(), allSongs: List<Song> = visibleSongs,
+    playVideo: (Song, List<Song>) -> Unit = { _, _ -> }) {
     if (sheet == null) return
-    if (sheet == "deleted") {
-        RecentlyDeletedSheet(deleted, restoreDeleted, deletePermanently, dismiss, markPurged)
-        return
+    when (sheet) {
+        "deleted" -> { RecentlyDeletedSheet(deleted, restoreDeleted, deletePermanently, dismiss, markPurged); return }
+        "history" -> {
+            com.zirakusa.stone.nativeapp.feature.library.video.VideoHistorySheet(visibleSongs,
+                { song -> dismiss(); playVideo(song, visibleSongs.filter { it.isVideo }) }, dismiss)
+            return
+        }
+        // A private video plays alone: its queue never lists other private videos.
+        "private" -> {
+            com.zirakusa.stone.nativeapp.feature.privatefolder.PrivateFolderSheet(allSongs,
+                { song -> dismiss(); playVideo(song, listOf(song)) }, dismiss)
+            return
+        }
+        "hidden-folders" -> {
+            com.zirakusa.stone.nativeapp.feature.library.video.HiddenFoldersSheet(allSongs, dismiss)
+            return
+        }
     }
     if (sheet != "sort") return
     ModalBottomSheet(onDismissRequest = dismiss, containerColor = StonePalette.Chip) {

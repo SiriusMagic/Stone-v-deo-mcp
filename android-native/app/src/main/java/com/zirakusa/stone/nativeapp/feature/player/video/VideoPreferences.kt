@@ -18,13 +18,24 @@ enum class VideoScale(val key: String) {
     AUTO("auto"),
     FIT("fit"),
     ZOOM("zoom"),
-    FILL("fill");
+    FILL("fill"),
+    /** The picture is framed at 16:9 (stretched if needed), centred, with black bars around the frame. */
+    RATIO_16_9("16_9"),
+    RATIO_4_3("4_3");
 
     val resizeMode: Int
         get() = when (this) {
             AUTO, FIT -> AspectRatioFrameLayout.RESIZE_MODE_FIT
             ZOOM -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
-            FILL -> AspectRatioFrameLayout.RESIZE_MODE_FILL
+            FILL, RATIO_16_9, RATIO_4_3 -> AspectRatioFrameLayout.RESIZE_MODE_FILL
+        }
+
+    /** Fixed frame of the forced-ratio modes (width / height); null for the others. */
+    val frameRatio: Float?
+        get() = when (this) {
+            RATIO_16_9 -> 16f / 9f
+            RATIO_4_3 -> 4f / 3f
+            else -> null
         }
 
     fun resolve(sourceWidth: Int, sourceHeight: Int, horizontalFallback: Boolean): VideoScale {
@@ -36,10 +47,13 @@ enum class VideoScale(val key: String) {
     fun next(): VideoScale = when (this) {
         AUTO, FIT -> ZOOM
         ZOOM -> FILL
-        FILL -> FIT
+        FILL -> RATIO_16_9
+        RATIO_16_9 -> RATIO_4_3
+        RATIO_4_3 -> FIT
     }
 
     companion object {
+        val keys: List<String> get() = entries.map { it.key }
         fun fromKey(value: String?): VideoScale = entries.firstOrNull { it.key == value } ?: AUTO
     }
 }

@@ -4,208 +4,133 @@ package com.zirakusa.stone.nativeapp.feature.player.video
 
 import android.content.Context
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.core.graphics.get
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.PointerInputScope
-import androidx.compose.ui.input.pointer.positionChange
-import com.zirakusa.stone.nativeapp.R
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.IntSize
+import com.zirakusa.stone.core.SeekStreak
+import com.zirakusa.stone.core.SwipeSeek
+import com.zirakusa.stone.core.TapZone
+import com.zirakusa.stone.nativeapp.playback.StonePlaybackService
 import com.zirakusa.stone.nativeapp.playback.control.PlaybackState
 import com.zirakusa.stone.nativeapp.playback.control.PlaybackViewModel
-import com.zirakusa.stone.nativeapp.playback.StonePlaybackService
-import com.zirakusa.stone.nativeapp.ui.theme.StonePalette
+import com.zirakusa.stone.nativeapp.feature.player.findActivity
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import com.zirakusa.stone.nativeapp.feature.player.findActivity
 
 internal enum class VideoAdjustmentSide { Brightness, Volume }
 
-internal data class VideoAdjustment(val side: VideoAdjustmentSide, val value: Float,
-    val maxPercent: Int)
+internal data class VideoAdjustment(val side: VideoAdjustmentSide, val value: Float, val maxPercent: Int)
 
-/** Handles vertical brightness/volume adjustments and horizontal track changes. */
+/** Live horizontal seek: where the drag started and where it would land. */
+internal data class SeekPreview(val startMs: Long, val targetMs: Long, val durationMs: Long)
+
+/** Accumulated double-tap jump shown on its side («+30 s»). */
+internal data class StreakBadge(val zone: TapZone, val totalMs: Long, val serial: Int)
+
+/**
+ * Every touch on the picture: tap shows/hides the controls; double tap on the sides jumps (and keeps adding while
+ * you tap), in the middle plays/pauses; vertical drags change brightness (left) and volume (right); horizontal
+ * drags seek (or change video, per Ajustes › Vídeo); hold plays at 2×; two fingers zoom 1–4× and move the picture.
+ */
 @Composable internal fun VideoGestureOverlay(state: PlaybackState, playback: PlaybackViewModel,
-    modifier: Modifier, onTap: () -> Unit, onDoubleTap: (leftSide: Boolean) -> Unit = {},
-    onPrevious: () -> Unit, onNext: () -> Unit) {
+    progress: Pair<Long, Long>, modifier: Modifier, onTap: () -> Unit) {
     val context = LocalContext.current
     var brightness by remember { mutableFloatStateOf(currentWindowBrightness(context)) }
     val maxVolumePercent = state.audioMode.maxVolumePercent
-    var volume by remember { mutableFloatStateOf(
-        state.volumePercent.toFloat().coerceIn(0f, maxVolumePercent.toFloat())
-    ) }
+    var volume by remember { mutableFloatStateOf(state.volumePercent.toFloat().coerceIn(0f, maxVolumePercent.toFloat())) }
     var adjustment by remember { mutableStateOf<VideoAdjustment?>(null) }
-    // While a swipe is active the gesture owns its fractional value. Syncing from the
-    // service mid-swipe snapped every small step back to the previous Android level
-    // (STREAM_MUSIC has ~15 steps), so slow swipes never changed the volume.
+    var seekPreview by remember { mutableStateOf<SeekPreview?>(null) }
+    var badge by remember { mutableStateOf<StreakBadge?>(null) }
+    var fastHold by remember { mutableStateOf(false) }
+    var speedBeforeHold by remember { mutableFloatStateOf(1f) }
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    val streak = remember { SeekStreak() }
+    val currentProgress by rememberUpdatedState(progress)
+    val currentState by rememberUpdatedState(state)
+    val currentOnTap by rememberUpdatedState(onTap)
+    // While a swipe is active the gesture owns its fractional value (STREAM_MUSIC has ~15 steps).
     LaunchedEffect(state.volumePercent, maxVolumePercent, adjustment == null) {
         if (adjustment == null) volume = state.volumePercent.toFloat().coerceIn(0f, maxVolumePercent.toFloat())
     }
+    LaunchedEffect(adjustment) { if (adjustment != null) { delay(900); adjustment = null } }
+    LaunchedEffect(badge) { if (badge != null) { delay(SeekStreak.WINDOW_MS + 150); badge = null } }
+    LaunchedEffect(state.currentId) { VideoViewState.zoom = com.zirakusa.stone.core.VideoZoom.NONE }
 
-    LaunchedEffect(adjustment) {
-        if (adjustment != null) {
-            delay(850)
-            adjustment = null
-        }
+    fun jump(zone: TapZone) {
+        val now = android.os.SystemClock.uptimeMillis()
+        val delta = streak.tap(zone, now)
+        if (zone == TapZone.MIDDLE) { playback.toggle(); badge = null; return }
+        seekVideoBy(playback, playback.progress(), delta)
+        badge = StreakBadge(zone, streak.totalMs, (badge?.serial ?: 0) + 1)
     }
-    var fastHold by remember { mutableStateOf(false) }
-    var speedBeforeHold by remember { mutableFloatStateOf(1f) }
-    val currentHold = rememberUpdatedState { start: Boolean ->
-        if (start) { speedBeforeHold = state.speed; playback.setSpeed(2f) } else playback.setSpeed(speedBeforeHold)
-        fastHold = start
-    }
-    val currentTap = rememberUpdatedState(onTap)
-    val currentDoubleTap = rememberUpdatedState(onDoubleTap)
-    val currentAdjustment = rememberUpdatedState(newValue = { leftSide: Boolean, delta: Float ->
-        if (leftSide) {
-            brightness = (brightness + delta).coerceIn(.02f, 1f)
-            setWindowBrightness(context, brightness)
-            adjustment = VideoAdjustment(VideoAdjustmentSide.Brightness, brightness, 100)
-        } else {
-            volume = (volume + delta * maxVolumePercent).coerceIn(0f, maxVolumePercent.toFloat())
-            StonePlaybackService.setVolumePercent(volume.roundToInt(), showOverlay = false)
-            adjustment = VideoAdjustment(VideoAdjustmentSide.Volume,
-                volume / maxVolumePercent.toFloat(), maxVolumePercent)
-        }
-    })
-    Box(modifier.pointerInput(Unit) {
-        detectVideoGestures(
-            onTap = { currentTap.value() },
-            onDoubleTap = { currentDoubleTap.value(it) },
-            onVerticalChange = { leftSide, delta -> currentAdjustment.value(leftSide, delta) },
-            onHorizontalSwipe = { deltaX ->
-                if (deltaX < 0f) onNext() else onPrevious()
+    val callbacks = remember(playback) {
+        VideoGestureCallbacks(
+            onTap = { currentOnTap() },
+            onDoubleTap = { x, width -> jump(TapZone.of(x, width)) },
+            streakActive = { streak.active(android.os.SystemClock.uptimeMillis()) },
+            onStreakTap = { x, width ->
+                val zone = TapZone.of(x, width)
+                if (zone == streak.zone) jump(zone) else { streak.reset(); currentOnTap() }
             },
-            onHold = { start -> currentHold.value(start) }
-        )
-    }) {
-        adjustment?.let { VideoAdjustmentIndicator(it, Modifier.fillMaxSize()) }
-        if (fastHold) Row(Modifier.align(Alignment.TopCenter).padding(top = 90.dp)
-            .background(Color(0xB3000000), RoundedCornerShape(10.dp)).padding(horizontal = 14.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.FastForward, null, tint = Color.White, modifier = Modifier.size(20.dp))
-            Text(" 2.0X ", color = Color(0xFF4CD2A8), fontWeight = FontWeight.Bold)
-            Text(stringResource(R.string.hold_speed_banner), color = Color.White)
-        }
-    }
-}
-
-@Composable internal fun VideoAdjustmentIndicator(adjustment: VideoAdjustment, modifier: Modifier) {
-    val left = adjustment.side == VideoAdjustmentSide.Brightness
-    Box(
-        modifier = modifier.padding(horizontal = 18.dp),
-        contentAlignment = if (left) Alignment.CenterStart else Alignment.CenterEnd
-    ) {
-        Column(
-            modifier = Modifier.width(52.dp).height(176.dp)
-                .background(Color(0xCC17151B), RoundedCornerShape(26.dp))
-                .border(1.dp, StonePalette.Yellow.copy(alpha = .55f), RoundedCornerShape(26.dp))
-                .padding(vertical = 14.dp, horizontal = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Icon(
-                if (left) Icons.Default.WbSunny else Icons.Default.VolumeUp,
-                contentDescription = if (left) "Brillo" else "Volumen",
-                tint = StonePalette.Yellow,
-                modifier = Modifier.size(20.dp)
-            )
-            Box(Modifier.weight(1f).width(7.dp).clip(RoundedCornerShape(4.dp))
-                .background(Color(0x663A353D))) {
-                Box(Modifier.fillMaxWidth().fillMaxHeight(adjustment.value.coerceIn(0f, 1f))
-                    .align(Alignment.BottomCenter).background(StonePalette.Yellow))
-            }
-            val percentage = adjustment.value * adjustment.maxPercent
-            Text("${percentage.roundToInt()}%", color = Color.White,
-                fontSize = 10.sp, fontWeight = FontWeight.Bold)
-        }
-    }
-}
-
-internal suspend fun PointerInputScope.detectVideoGestures(onTap: () -> Unit,
-    onDoubleTap: (leftSide: Boolean) -> Unit,
-    onVerticalChange: (leftSide: Boolean, delta: Float) -> Unit,
-    onHorizontalSwipe: (Float) -> Unit, onHold: (Boolean) -> Unit = {}) {
-    awaitEachGesture {
-        val down = awaitFirstDown(requireUnconsumed = false)
-        var totalX = 0f
-        var totalY = 0f
-        var moved = false
-        var horizontalTriggered = false
-        var holding = false
-        while (true) {
-            // Holding still past the long-press timeout plays at 2x until the finger lifts.
-            val waitMs = viewConfiguration.longPressTimeoutMillis -
-                (android.os.SystemClock.uptimeMillis() - down.uptimeMillis)
-            val event = if (!moved && !holding) withTimeoutOrNull(waitMs.coerceAtLeast(1)) { awaitPointerEvent() }
-                else awaitPointerEvent()
-            if (event == null) { holding = true; onHold(true); continue }
-            val change = event.changes.firstOrNull() ?: break
-            if (!change.pressed) break
-            val delta = change.positionChange()
-            totalX += delta.x
-            totalY += delta.y
-            if (holding) { change.consume(); continue }
-            if (!moved && maxOf(abs(totalX), abs(totalY)) > viewConfiguration.touchSlop) moved = true
-            if (moved) {
-                if (abs(totalY) >= abs(totalX)) {
-                    val normalized = (-delta.y / size.height.toFloat().coerceAtLeast(1f))
-                        .coerceIn(-.12f, .12f)
-                    onVerticalChange(down.position.x < size.width / 2f, normalized)
-                } else if (!horizontalTriggered &&
-                    abs(totalX) >= maxOf(viewConfiguration.touchSlop * 2.5f, density * 64f)) {
-                    horizontalTriggered = true
-                    onHorizontalSwipe(totalX)
+            onVertical = { leftSide, delta ->
+                if (leftSide) {
+                    brightness = (brightness + delta).coerceIn(.02f, 1f)
+                    setWindowBrightness(context, brightness)
+                    adjustment = VideoAdjustment(VideoAdjustmentSide.Brightness, brightness, 100)
+                } else {
+                    val max = currentState.audioMode.maxVolumePercent
+                    volume = (volume + delta * max).coerceIn(0f, max.toFloat())
+                    StonePlaybackService.setVolumePercent(volume.roundToInt(), showOverlay = false)
+                    adjustment = VideoAdjustment(VideoAdjustmentSide.Volume, volume / max.toFloat(), max)
                 }
-                change.consume()
-            }
-        }
-        if (holding) { onHold(false); return@awaitEachGesture }
-        if (!moved) {
-            // Waiting briefly for a second pointer-down lets a double tap remain a seek gesture
-            // without making a single tap impossible.
-            val secondDown = withTimeoutOrNull(android.view.ViewConfiguration.getDoubleTapTimeout().toLong()) {
-                awaitFirstDown(requireUnconsumed = false)
-            }
-            if (secondDown == null) {
-                onTap()
-            } else {
-                var secondMoved = false
-                val secondPosition = secondDown.position
-                while (true) {
-                    val event = awaitPointerEvent()
-                    val change = event.changes.firstOrNull() ?: break
-                    if (!change.pressed) break
-                    if ((change.position - secondPosition).getDistance() > viewConfiguration.touchSlop) {
-                        secondMoved = true
+            },
+            onHorizontalDrag = { fraction ->
+                if (VideoViewState.swipeMode == SwipeMode.SEEK) {
+                    val (position, duration) = currentProgress
+                    val start = seekPreview?.startMs ?: position
+                    seekPreview = SeekPreview(start, SwipeSeek.target(start, fraction, duration), duration)
+                }
+            },
+            onHorizontalEnd = { fraction, cancelled ->
+                val preview = seekPreview
+                seekPreview = null
+                if (!cancelled) when (VideoViewState.swipeMode) {
+                    SwipeMode.SEEK -> preview?.let { playback.seek(it.targetMs) }
+                    SwipeMode.TRACK -> if (abs(fraction) >= TRACK_SWIPE_FRACTION) {
+                        if (fraction < 0f) playback.next() else playback.previous()
                     }
-                    change.consume()
                 }
-                if (!secondMoved) {
-                    onDoubleTap(down.position.x < size.width / 2f)
-                }
-            }
+            },
+            onHold = { start ->
+                if (start) { speedBeforeHold = currentState.speed; playback.setSpeed(2f) } else playback.setSpeed(speedBeforeHold)
+                fastHold = start
+            },
+            zoomed = { VideoViewState.zoom.zoomed },
+            onTransform = { zoom, panX, panY ->
+                VideoViewState.zoom = VideoViewState.zoom.transform(zoom, panX, panY,
+                    size.width.toFloat(), size.height.toFloat())
+            },
+        )
+    }
+    Box(modifier.onSizeChanged { size = it }.pointerInput(callbacks) { detectVideoGestures(callbacks) }) {
+        adjustment?.let { VideoAdjustmentIndicator(it, Modifier.align(Alignment.TopCenter)) }
+        seekPreview?.let { SeekPreviewLabel(it, Modifier.align(Alignment.Center)) }
+        badge?.let { StreakBadgeLabel(it, Modifier.align(if (it.zone == TapZone.BACK) Alignment.CenterStart else Alignment.CenterEnd)) }
+        if (fastHold) FastHoldBanner(Modifier.align(Alignment.TopCenter))
+        if (VideoViewState.zoom.zoomed) ZoomChip(VideoViewState.zoom.scale, Modifier.align(Alignment.TopEnd)) {
+            VideoViewState.zoom = com.zirakusa.stone.core.VideoZoom.NONE
         }
+        if (state.resumedAtMs > 0) ResumeBanner(state.resumedAtMs, Modifier.align(Alignment.BottomCenter), playback::startOver)
     }
 }
+
+/** In «Cambiar de video» mode, a swipe over a quarter of the width changes video. */
+private const val TRACK_SWIPE_FRACTION = .25f
 
 internal fun currentWindowBrightness(context: Context): Float {
     val value = context.findActivity()?.window?.attributes?.screenBrightness ?: -1f

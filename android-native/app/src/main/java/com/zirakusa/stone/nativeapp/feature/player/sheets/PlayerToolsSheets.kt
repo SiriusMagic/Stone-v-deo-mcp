@@ -33,6 +33,8 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import com.zirakusa.stone.core.Song
+import com.zirakusa.stone.core.PlaybackSpeed
+import com.zirakusa.stone.nativeapp.ui.theme.StonePalette
 import com.zirakusa.stone.nativeapp.R
 import com.zirakusa.stone.nativeapp.data.library.user.SongActions
 import com.zirakusa.stone.nativeapp.playback.control.PlaybackState
@@ -143,19 +145,28 @@ internal data class PlayerOptionExtra(val icon: androidx.compose.ui.graphics.vec
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Speed from 0.5× to 3.0×: quick chips and a slider in steps of 0.1. */
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable fun SpeedSheet(state: PlaybackState, playback: PlaybackViewModel, close: () -> Unit) {
-    val speeds = listOf(.5f, .75f, 1f, 1.25f, 1.5f, 2f)
+    var value by remember(state.speed) { mutableFloatStateOf(state.speed) }
     ModalBottomSheet(onDismissRequest = close, containerColor = Color(0xFF17151B)) {
         ImmersiveWindowEffect()
-        Column(Modifier.padding(28.dp).padding(bottom = 24.dp)) {
-            Text(stringResource(R.string.speed), fontSize = 28.sp, fontWeight = FontWeight.Black)
-            speeds.forEach { speed ->
-                Row(Modifier.fillMaxWidth().height(58.dp).clickable { playback.setSpeed(speed); close() },
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (speed == 1f) "1.0X (${stringResource(R.string.default_value)})" else "${speed}X",
-                        Modifier.weight(1f), fontWeight = FontWeight.Bold)
-                    if (state.speed == speed) Icon(Icons.Default.Check, null)
+        Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.speed), Modifier.weight(1f), fontSize = 24.sp, fontWeight = FontWeight.Black)
+                Text("${"%.1f".format(java.util.Locale.ROOT, value)}×", fontSize = 22.sp, fontWeight = FontWeight.Bold,
+                    color = StonePalette.Yellow)
+            }
+            Slider(value, { value = PlaybackSpeed.normalize(it) },
+                valueRange = PlaybackSpeed.MIN..PlaybackSpeed.MAX,
+                steps = ((PlaybackSpeed.MAX - PlaybackSpeed.MIN) * 10).toInt() - 1,
+                onValueChangeFinished = { playback.setSpeed(value) }, modifier = Modifier.padding(vertical = 8.dp))
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                PlaybackSpeed.presets.forEach { speed ->
+                    FilterChip(selected = value == speed, onClick = { value = speed; playback.setSpeed(speed) },
+                        label = { Text(if (speed == PlaybackSpeed.DEFAULT) stringResource(R.string.speed_normal)
+                            else "${"%.1f".format(java.util.Locale.ROOT, speed)}×") })
                 }
             }
         }

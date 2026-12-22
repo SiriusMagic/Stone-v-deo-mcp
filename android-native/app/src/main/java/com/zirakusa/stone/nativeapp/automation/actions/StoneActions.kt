@@ -1,5 +1,6 @@
 package com.zirakusa.stone.nativeapp.automation.actions
 
+import com.zirakusa.stone.core.PlaybackSpeed
 import com.zirakusa.stone.core.Song
 import org.json.JSONArray
 import org.json.JSONObject
@@ -17,8 +18,11 @@ internal object StoneActions {
 
     private fun state(): JSONObject {
         val host = host(); val playback = host.playback; val (position, duration) = host.progress()
-        return JSONObject().put("playing", playback.playing).put("title", playback.title).put("artist", playback.artist)
-            .put("songId", playback.currentId).put("positionMs", position).put("durationMs", duration)
+        // A private video is playing: say that something plays, never what.
+        val hidden = host.isPrivate(playback.currentId)
+        return JSONObject().put("playing", playback.playing).put("title", if (hidden) "" else playback.title)
+            .put("artist", if (hidden) "" else playback.artist).put("songId", if (hidden) "" else playback.currentId)
+            .put("private", hidden).put("pauseAfterCurrent", playback.pauseAfterCurrent).put("positionMs", position).put("durationMs", duration)
             .put("speed", playback.speed.toDouble()).put("volumePercent", playback.volumePercent)
             .put("maxVolumePercent", playback.audioMode.maxVolumePercent).put("audioMode", playback.audioMode.key)
             .put("queueSize", playback.queue.size).put("shuffle", playback.shuffle)
@@ -40,10 +44,11 @@ internal object StoneActions {
             listOf(ActionParam("positionSeconds", "number", "Target position in seconds from the start.", true))) { args ->
             host().seek((args.getDouble("positionSeconds") * 1000).toLong()); ok("Moved")
         },
-        StoneAction("player.set_speed", "Set playback speed (0.5 to 2.0).", ActionRisk.REVERSIBLE,
-            listOf(ActionParam("speed", "number", "Speed multiplier between 0.5 and 2.0.", true))) { args ->
-            val speed = args.getDouble("speed").toFloat()
-            if (speed !in 0.5f..2f) throw ActionException("speed must be between 0.5 and 2.0")
+        StoneAction("player.set_speed", "Set playback speed (0.5 to 3.0, in steps of 0.1).", ActionRisk.REVERSIBLE,
+            listOf(ActionParam("speed", "number", "Speed multiplier between 0.5 and 3.0.", true))) { args ->
+            val requested = args.getDouble("speed")
+            if (!PlaybackSpeed.isValid(requested)) throw ActionException("speed must be between 0.5 and 3.0", "INVALID_PARAM")
+            val speed = PlaybackSpeed.normalize(requested.toFloat())
             host().setSpeed(speed); ok("Speed ${speed}x")
         },
         StoneAction("player.set_volume", "Set the volume in percent. 0-100 is Android's volume; above 100 only up to the audio mode's maximum.",
@@ -124,5 +129,5 @@ internal object StoneActions {
             ok("${targets.size} song(s) added to '${playlist.name}'")
         },
     ) + StoneMediaActions.all() + StoneMetadataActions.all() + StoneSettingsActions.all() + StoneLookActions.all() +
-        StoneBulkActions.all() + StoneAgentActions.all() + StoneGuide.action
+        StoneBulkActions.all() + StoneAgentActions.all() + StoneVideoActions.all() + StoneGuide.action
 }

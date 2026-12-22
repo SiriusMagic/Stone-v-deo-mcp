@@ -248,6 +248,9 @@ class StonePlaybackService : MediaSessionService() {
         @Volatile private var sleepFade: Float = 1f
 
         /** The one place that writes the player's volume: mode gain × fades, or 0 when muted. */
+        /** «Pausar al terminar este»: the player stops at the end of the item instead of moving on. */
+        fun setPauseAtEndOfItems(enabled: Boolean) { activePlayer?.pauseAtEndOfMediaItems = enabled }
+
         fun applyPlayerVolume() {
             val target = if (volumePercent <= 0) 0f else modeGain * transitionFade * sleepFade
             activePlayer?.let { if (it.volume != target) it.volume = target }
