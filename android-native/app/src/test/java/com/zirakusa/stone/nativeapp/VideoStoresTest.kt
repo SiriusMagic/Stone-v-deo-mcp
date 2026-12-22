@@ -2,6 +2,7 @@ package com.zirakusa.stone.nativeapp
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.zirakusa.stone.core.MonotonicClock
 import com.zirakusa.stone.core.VideoWatch
 import com.zirakusa.stone.nativeapp.data.persistence.StoneDatabase
 import com.zirakusa.stone.nativeapp.data.video.SubtitleLink
@@ -25,14 +26,14 @@ class VideoStoresTest {
     private val database get() = StoneDatabase.get(context)
 
     @Before fun clean() {
-        listOf("private.pin", "private.failures", "private.lockUntil", "private.ids", "library.hiddenFolders", "video.history")
+        listOf("private.pin", "private.failures", "private.lockUntil", "private.forgotUntil", "private.ids", "library.hiddenFolders", "video.history")
             .forEach(database::remove)
         VideoPrivacyStore.resetForTests(); VideoMemoryStore.resetForTests()
     }
 
     @Test fun pinIsKeptOnlyAsASaltedHashAndWrongTriesWait() {
         var now = 1_000_000L
-        val store = VideoPrivacyStore.forTests(context) { now }
+        val store = VideoPrivacyStore.forTests(context) { MonotonicClock(3, now) }
         assertFalse(store.setPin("12"))
         assertTrue(store.setPin("4821"))
         val stored = database.getString("private.pin")!!
@@ -48,13 +49,13 @@ class VideoStoresTest {
     }
 
     @Test fun privateVideosAndHiddenFoldersSurviveARestartAndResetDeletesNothing() {
-        val store = VideoPrivacyStore.forTests(context) { 0L }
+        val store = VideoPrivacyStore.forTests(context) { MonotonicClock(1, 0L) }
         store.setPin("2580")
         store.addPrivate(listOf("local:content://media/1", "local:content://media/2"))
         store.removePrivate(listOf("local:content://media/2"))
         store.setFolderHidden("WhatsApp Video", true)
         VideoPrivacyStore.resetForTests()
-        val again = VideoPrivacyStore.forTests(context) { 0L }.state.value
+        val again = VideoPrivacyStore.forTests(context) { MonotonicClock(1, 0L) }.state.value
         assertEquals(setOf("local:content://media/1"), again.privateIds)
         assertEquals(setOf("WhatsApp Video"), again.hiddenFolders)
         assertTrue(again.hasPin)
@@ -63,6 +64,35 @@ class VideoStoresTest {
         assertFalse(reset.hasPin)
         assertTrue("the videos go back to the library", reset.privateIds.isEmpty())
         assertEquals("hidden folders are a separate choice", setOf("WhatsApp Video"), reset.hiddenFolders)
+    }
+
+    @Test fun aRebootRestartsTheLockoutAndTheForgotWait() {
+        var clock = MonotonicClock(boot = 5, elapsedMs = 50_000)
+        val store = VideoPrivacyStore.forTests(context) { clock }
+        store.setPin("4821")
+        repeat(5) { store.checkPin("0000") }
+        clock = clock.copy(elapsedMs = 70_000)
+        assertEquals(10_000L, store.lockRemainingMs())
+        clock = MonotonicClock(boot = 6, elapsedMs = 1_000)
+        assertEquals("after a reboot the whole wait starts again", 30_000L, store.lockRemainingMs())
+        clock = clock.copy(elapsedMs = 20_000)
+        assertEquals(11_000L, store.lockRemainingMs())
+
+        assertEquals(-1L, store.forgotWaitRemainingMs())
+        store.startForgotWait()
+        assertFalse("no reset before the wait ends", store.finishForgotWait())
+        clock = clock.copy(elapsedMs = clock.elapsedMs + VideoPrivacyStore.FORGOT_WAIT_MS - 1)
+        assertEquals(1L, store.forgotWaitRemainingMs())
+        clock = MonotonicClock(boot = 7, elapsedMs = 10)
+        assertEquals(VideoPrivacyStore.FORGOT_WAIT_MS, store.forgotWaitRemainingMs())
+        store.cancelForgotWait()
+        assertEquals(-1L, store.forgotWaitRemainingMs())
+        store.addPrivate(listOf("v"))
+        store.startForgotWait()
+        clock = clock.copy(elapsedMs = clock.elapsedMs + VideoPrivacyStore.FORGOT_WAIT_MS)
+        assertTrue(store.finishForgotWait())
+        assertFalse(store.state.value.hasPin)
+        assertTrue(store.state.value.privateIds.isEmpty())
     }
 
     @Test fun historyRemembersWhereEachVideoWasLeftAndItsSubtitle() {

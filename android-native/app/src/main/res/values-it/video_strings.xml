@@ -49,4 +49,20 @@
         <item quantity="many">%d video</item>
         <item quantity="other">%d video</item>
     </plurals>
+    <string name="private_video_title">Video privato</string>
+    <string name="private_pin_warning">Il PIN protegge solo quanto il blocco schermo del telefono. Non è crittografia: altre app e i gestori di file vedono ancora i file.</string>
+    <string name="private_forgot_lock_title">Conferma che sei tu</string>
+    <string name="private_forgot_lock_desc">Usa il blocco schermo del telefono per dimenticare il PIN della cartella privata.</string>
+    <string name="private_forgot_lock_failed">Il blocco del telefono non è stato confermato. Il PIN resta uguale.</string>
+    <string name="private_forgot_wait_explain">Questo telefono non ha un blocco schermo. Per sicurezza il PIN viene dimenticato 24 h dopo la richiesta, e puoi annullare prima.</string>
+    <string name="private_forgot_wait_start">Attendi 24 h</string>
+    <string name="private_forgot_wait_running">Il PIN si potrà dimenticare tra %1$s. Riavviare il telefono fa ripartire l\'attesa.</string>
+    <string name="private_forgot_wait_cancel">Annulla attesa</string>
+    <string name="subtitle_too_big">Il sottotitolo supera 5 MB e non è stato caricato.</string>
+    <string name="subtitle_not_text">Questo file non sembra un sottotitolo di testo.</string>
+    <string name="sort_date_added">Data di aggiunta</string>
+    <string name="video_guide_title">Gesti del video</string>
+    <string name="video_guide_body">Tocca due volte un lato: ±10 s (continua a toccare per sommare). Scorri ai lati: avanti o indietro. Scorri su o giù: luminosità a sinistra, volume a destra. Pizzica: zoom. Tieni premuto: 2×.</string>
+    <string name="video_guide_ok">Ho capito</string>
+    <string name="subtitle_read_failed">Impossibile leggere il file dei sottotitoli. Sceglilo di nuovo.</string>
 </resources>

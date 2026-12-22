@@ -49,4 +49,20 @@
         <item quantity="many">%d vidéos</item>
         <item quantity="other">%d vidéos</item>
     </plurals>
+    <string name="private_video_title">Vidéo privée</string>
+    <string name="private_pin_warning">Le code ne protège pas plus que le verrouillage de ton téléphone. Ce n\'est pas du chiffrement : les autres applis et les gestionnaires de fichiers voient toujours les fichiers.</string>
+    <string name="private_forgot_lock_title">Confirme que c\'est toi</string>
+    <string name="private_forgot_lock_desc">Utilise le verrouillage de l\'écran du téléphone pour oublier le code du dossier privé.</string>
+    <string name="private_forgot_lock_failed">Le verrouillage du téléphone n\'a pas été confirmé. Le code reste le même.</string>
+    <string name="private_forgot_wait_explain">Ce téléphone n\'a pas de verrouillage d\'écran. Par sécurité, le code est oublié 24 h après la demande, et tu peux annuler avant.</string>
+    <string name="private_forgot_wait_start">Attendre 24 h</string>
+    <string name="private_forgot_wait_running">Le code pourra être oublié dans %1$s. Redémarrer le téléphone relance l\'attente.</string>
+    <string name="private_forgot_wait_cancel">Annuler l\'attente</string>
+    <string name="subtitle_too_big">Le sous-titre dépasse 5 Mo et n\'a pas été chargé.</string>
+    <string name="subtitle_not_text">Ce fichier ne ressemble pas à un sous-titre texte.</string>
+    <string name="sort_date_added">Date d\'ajout</string>
+    <string name="video_guide_title">Gestes vidéo</string>
+    <string name="video_guide_body">Touche deux fois un côté : ±10 s (continue pour cumuler). Glisse sur les côtés : avancer ou reculer. Glisse vers le haut ou le bas : luminosité à gauche, volume à droite. Pince : zoom. Appui long : 2×.</string>
+    <string name="video_guide_ok">Compris</string>
+    <string name="subtitle_read_failed">Impossible de lire le fichier de sous-titres. Choisis-le à nouveau.</string>
 </resources>

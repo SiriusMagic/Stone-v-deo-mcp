@@ -48,4 +48,20 @@
         <item quantity="one">%d Video</item>
         <item quantity="other">%d Videos</item>
     </plurals>
+    <string name="private_video_title">Privates Video</string>
+    <string name="private_pin_warning">Die PIN schützt nur so gut wie die Displaysperre deines Telefons. Das ist keine Verschlüsselung: Andere Apps und Dateimanager sehen die Dateien weiterhin.</string>
+    <string name="private_forgot_lock_title">Bestätige, dass du es bist</string>
+    <string name="private_forgot_lock_desc">Nutze die Displaysperre des Telefons, um die PIN des privaten Ordners zu vergessen.</string>
+    <string name="private_forgot_lock_failed">Die Displaysperre wurde nicht bestätigt. Die PIN bleibt gleich.</string>
+    <string name="private_forgot_wait_explain">Dieses Telefon hat keine Displaysperre. Zur Sicherheit wird die PIN erst 24 h nach der Anfrage vergessen; du kannst vorher abbrechen.</string>
+    <string name="private_forgot_wait_start">24 h warten</string>
+    <string name="private_forgot_wait_running">Die PIN kann in %1$s vergessen werden. Ein Neustart des Telefons startet die Wartezeit neu.</string>
+    <string name="private_forgot_wait_cancel">Warten abbrechen</string>
+    <string name="subtitle_too_big">Der Untertitel ist größer als 5 MB und wurde nicht geladen.</string>
+    <string name="subtitle_not_text">Diese Datei sieht nicht wie ein Text-Untertitel aus.</string>
+    <string name="sort_date_added">Hinzugefügt am</string>
+    <string name="video_guide_title">Video-Gesten</string>
+    <string name="video_guide_body">Doppeltippen an einer Seite: ±10 s (weiter tippen zum Addieren). Seitlich wischen: spulen. Hoch oder runter wischen: links Helligkeit, rechts Lautstärke. Zusammenziehen: Zoom. Gedrückt halten: 2×.</string>
+    <string name="video_guide_ok">Verstanden</string>
+    <string name="subtitle_read_failed">Die Untertiteldatei konnte nicht gelesen werden. Wähle sie erneut.</string>
 </resources>

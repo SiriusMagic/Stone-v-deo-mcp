@@ -49,4 +49,20 @@
         <item quantity="many">%d videos</item>
         <item quantity="other">%d videos</item>
     </plurals>
+    <string name="private_video_title">Video privado</string>
+    <string name="private_pin_warning">El PIN solo protege tanto como el bloqueo de tu teléfono. No es cifrado: otras apps y los gestores de archivos todavía pueden ver los archivos.</string>
+    <string name="private_forgot_lock_title">Confirma que eres tú</string>
+    <string name="private_forgot_lock_desc">Usa el bloqueo de pantalla del teléfono para olvidar el PIN de la carpeta privada.</string>
+    <string name="private_forgot_lock_failed">No se confirmó el bloqueo del teléfono. El PIN sigue igual.</string>
+    <string name="private_forgot_wait_explain">Este teléfono no tiene bloqueo de pantalla. Por seguridad, el PIN se olvida 24 h después de pedirlo, y puedes cancelarlo antes.</string>
+    <string name="private_forgot_wait_start">Empezar espera de 24 h</string>
+    <string name="private_forgot_wait_running">El PIN se podrá olvidar dentro de %1$s. Si reinicias el teléfono, la espera vuelve a empezar.</string>
+    <string name="private_forgot_wait_cancel">Cancelar espera</string>
+    <string name="subtitle_too_big">El subtítulo pesa más de 5 MB y no se carga.</string>
+    <string name="subtitle_not_text">Ese archivo no parece un subtítulo de texto.</string>
+    <string name="sort_date_added">Fecha de añadido</string>
+    <string name="video_guide_title">Gestos del video</string>
+    <string name="video_guide_body">Toca dos veces a un lado: ±10 s (sigue tocando para sumar). Desliza a los lados: avanzar o retroceder. Desliza arriba o abajo: brillo a la izquierda, volumen a la derecha. Pellizca: zoom. Mantén pulsado: 2×.</string>
+    <string name="video_guide_ok">Entendido</string>
+    <string name="subtitle_read_failed">No se pudo leer el archivo de subtítulos. Vuelve a elegirlo.</string>
 </resources>

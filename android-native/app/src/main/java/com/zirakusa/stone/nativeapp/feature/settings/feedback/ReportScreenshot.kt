@@ -23,6 +23,8 @@ object ReportScreenshot {
     private val io = Executors.newSingleThreadExecutor()
 
     fun capture(context: Context, done: (Uri?) -> Unit) {
+        // Never a picture of the private folder or its PIN (those windows are FLAG_SECURE too).
+        if (com.zirakusa.stone.nativeapp.feature.privatefolder.PrivateScreen.open > 0) return done(null)
         val activity = context.findActivity() ?: return done(null)
         val decor = activity.window.decorView
         if (decor.width <= 0 || decor.height <= 0) return done(null)

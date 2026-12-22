@@ -108,3 +108,29 @@ class VideoFeaturesTest {
         assertEquals(listOf("Camera" to 2, "WhatsApp" to 1), LibraryVisibility.folders(songs))
     }
 }
+
+class VideoSafetyTest {
+    @Test fun movingTheClockDoesNotShortenAWaitAndARebootStartsItAgain() {
+        val wait = MonotonicDeadline.start(MonotonicClock(boot = 7, elapsedMs = 1_000), 30_000)
+        assertEquals(20_000L, wait.remainingMs(MonotonicClock(7, 11_000)))
+        assertEquals(0L, wait.remainingMs(MonotonicClock(7, 40_000)))
+        // The wall clock is not used at all; a reboot (new boot number) restarts the whole wait.
+        assertEquals(30_000L, wait.remainingMs(MonotonicClock(8, 500)))
+        assertEquals(MonotonicDeadline(8, 30_500, 30_000), wait.reanchored(MonotonicClock(8, 500)))
+        // Without a boot number, time since boot going backwards also means a reboot.
+        val unknown = MonotonicDeadline.start(MonotonicClock(-1, 100_000), 30_000)
+        assertEquals(30_000L, unknown.remainingMs(MonotonicClock(-1, 2_000)))
+        assertEquals(wait, MonotonicDeadline.decode(wait.encode()))
+        assertEquals(null, MonotonicDeadline.decode("x"))
+    }
+
+    @Test fun subtitlesAreCappedAndReadInAnyCommonEncoding() {
+        assertEquals(SubtitleText.Result.TooBig, SubtitleText.decode(ByteArray(SubtitleText.MAX_BYTES + 1) { 'a'.code.toByte() }))
+        assertEquals(SubtitleText.Result.Text("¿Qué?\n"), SubtitleText.decode("¿Qué?".toByteArray(Charsets.ISO_8859_1)))
+        assertEquals(SubtitleText.Result.Text("ñandú\n"), SubtitleText.decode(byteArrayOf(0xFF.toByte(), 0xFE.toByte()) +
+            "ñandú".toByteArray(Charsets.UTF_16LE)))
+        assertEquals(SubtitleText.Result.Text("1\n00:00:01,000 --> 00:00:02,000\nHola\n"),
+            SubtitleText.decode("\uFEFF1\r\n00:00:01,000 --> 00:00:02,000\r\nHola\r\n".toByteArray()))
+        assertEquals(SubtitleText.Result.NotText, SubtitleText.decode(byteArrayOf(0, 1, 2, 3)))
+    }
+}

@@ -25,11 +25,14 @@ import com.zirakusa.stone.nativeapp.ui.theme.StonePalette
     var confirm by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<Int?>(null) }
     var waitSeconds by remember { mutableLongStateOf(store.lockRemainingMs() / 1000) }
-    AlertDialog(onDismissRequest = { done(false) }, containerColor = StonePalette.Surface,
+    PrivateScreen.Mark()
+    AlertDialog(onDismissRequest = { done(false) }, containerColor = StonePalette.Surface, properties = SecureDialog,
         title = { ImmersiveWindowEffect(); Text(stringResource(if (create) R.string.private_create_pin else R.string.private_enter_pin)) },
         text = {
             Column {
                 if (create) Text(stringResource(R.string.private_pin_hint), color = StonePalette.Muted,
+                    modifier = Modifier.padding(bottom = 8.dp))
+                if (create) Text(stringResource(R.string.private_pin_warning), color = StonePalette.Yellow,
                     modifier = Modifier.padding(bottom = 8.dp))
                 PinField(pin, R.string.private_pin) { pin = it; error = null }
                 if (create) PinField(confirm, R.string.private_pin_again) { confirm = it; error = null }

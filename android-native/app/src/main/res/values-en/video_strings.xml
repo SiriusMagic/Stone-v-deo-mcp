@@ -48,4 +48,20 @@
         <item quantity="one">%d video</item>
         <item quantity="other">%d videos</item>
     </plurals>
+    <string name="private_video_title">Private video</string>
+    <string name="private_pin_warning">The PIN is only as strong as your phone\'s screen lock. It is not encryption: other apps and file managers can still see the files.</string>
+    <string name="private_forgot_lock_title">Confirm it\'s you</string>
+    <string name="private_forgot_lock_desc">Use the phone\'s screen lock to forget the private folder PIN.</string>
+    <string name="private_forgot_lock_failed">The phone\'s screen lock was not confirmed. The PIN stays the same.</string>
+    <string name="private_forgot_wait_explain">This phone has no screen lock. For safety, the PIN is forgotten 24 h after you ask, and you can cancel before then.</string>
+    <string name="private_forgot_wait_start">Start 24 h wait</string>
+    <string name="private_forgot_wait_running">The PIN can be forgotten in %1$s. Restarting the phone starts the wait again.</string>
+    <string name="private_forgot_wait_cancel">Cancel wait</string>
+    <string name="subtitle_too_big">The subtitle is larger than 5 MB and was not loaded.</string>
+    <string name="subtitle_not_text">That file does not look like a text subtitle.</string>
+    <string name="sort_date_added">Date added</string>
+    <string name="video_guide_title">Video gestures</string>
+    <string name="video_guide_body">Double-tap a side: ±10 s (keep tapping to add). Swipe sideways: seek. Swipe up or down: brightness on the left, volume on the right. Pinch: zoom. Press and hold: 2×.</string>
+    <string name="video_guide_ok">Got it</string>
+    <string name="subtitle_read_failed">The subtitle file could not be read. Choose it again.</string>
 </resources>

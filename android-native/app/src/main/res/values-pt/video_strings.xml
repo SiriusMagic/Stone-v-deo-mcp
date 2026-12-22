@@ -49,4 +49,20 @@
         <item quantity="many">%d vídeos</item>
         <item quantity="other">%d vídeos</item>
     </plurals>
+    <string name="private_video_title">Vídeo privado</string>
+    <string name="private_pin_warning">O PIN só protege tanto quanto o bloqueio de tela do telefone. Não é criptografia: outros apps e gerenciadores de arquivos ainda veem os arquivos.</string>
+    <string name="private_forgot_lock_title">Confirme que é você</string>
+    <string name="private_forgot_lock_desc">Use o bloqueio de tela do telefone para esquecer o PIN da pasta privada.</string>
+    <string name="private_forgot_lock_failed">O bloqueio do telefone não foi confirmado. O PIN continua igual.</string>
+    <string name="private_forgot_wait_explain">Este telefone não tem bloqueio de tela. Por segurança, o PIN é esquecido 24 h depois do pedido, e você pode cancelar antes.</string>
+    <string name="private_forgot_wait_start">Esperar 24 h</string>
+    <string name="private_forgot_wait_running">O PIN poderá ser esquecido em %1$s. Reiniciar o telefone recomeça a espera.</string>
+    <string name="private_forgot_wait_cancel">Cancelar espera</string>
+    <string name="subtitle_too_big">A legenda tem mais de 5 MB e não foi carregada.</string>
+    <string name="subtitle_not_text">Esse arquivo não parece uma legenda de texto.</string>
+    <string name="sort_date_added">Data de adição</string>
+    <string name="video_guide_title">Gestos do vídeo</string>
+    <string name="video_guide_body">Toque duas vezes em um lado: ±10 s (continue tocando para somar). Deslize para os lados: avançar ou voltar. Deslize para cima ou para baixo: brilho à esquerda, volume à direita. Pinça: zoom. Segure: 2×.</string>
+    <string name="video_guide_ok">Entendi</string>
+    <string name="subtitle_read_failed">Não foi possível ler o arquivo de legenda. Escolha-o de novo.</string>
 </resources>
