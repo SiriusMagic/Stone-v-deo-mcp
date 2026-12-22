@@ -11,8 +11,8 @@ android {
         applicationId = "com.zirakusa.stone.video"
         minSdk = 26
         targetSdk = 35
-        versionCode = 16
-        versionName = "0.8.4"
+        versionCode = 17
+        versionName = "1.0.0"
     }
     buildFeatures {
         compose = true

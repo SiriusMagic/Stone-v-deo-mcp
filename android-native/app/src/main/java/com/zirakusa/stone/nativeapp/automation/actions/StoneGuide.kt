@@ -8,10 +8,10 @@ import com.zirakusa.stone.nativeapp.automation.auth.currentAuth
 /** Discovery help for agents: a search tool over the catalogue (stone_help). */
 internal object StoneGuide {
     private val categories = linkedMapOf(
-        "player" to "Playback, queue, volume, speed, shuffle/repeat, sleep timer",
+        "player" to "Playback, queue, seek, volume, speed (0.5-3.0), shuffle/repeat, pause after current, sleep timer",
         "equalizer" to "Ten-band equalizer and presets",
-        "video" to "Video scale, screen brightness, orientation",
-        "library" to "Search, browse, sort, like/favourites, lyrics, rescan",
+        "video" to "Video scale (16:9, 4:3), zoom, subtitles, resume position, history, swipe mode, brightness, orientation",
+        "library" to "Search, browse, sort, like/favourites, lyrics, rescan, hidden folders",
         "playlist" to "Playlists and their songs",
         "metadata" to "Tags, lyrics and covers of songs and videos (titles, artists, albums, external cover URLs)",
         "appearance" to "Theme, colours, sizes, home icon",

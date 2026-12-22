@@ -36,13 +36,20 @@ limpiar título → buscar → validar artista/duración/versión → guardar �
 
 ## Herramientas por categoría
 
-- **player**: `state`, `play`, `pause`, `next`, `previous`, `seek`, `set_speed`, `set_volume`,
-  `play_song`, `play_songs`, `queue_next`, `queue`, `queue_play`, `queue_move`, `queue_remove`,
-  `queue_clear`, `set_shuffle`, `set_repeat`, `set_favorite`, `sleep_timer`, `sleep_timer_extend`.
+- **player**: `state`, `play`, `pause`, `next`, `previous`, `seek`, `seek_by` (±segundos, como el doble toque o
+  deslizar), `set_speed` (0,5–3,0 en pasos de 0,1), `set_volume`, `play_song`, `play_songs`, `queue_next`, `queue`,
+  `queue_play`, `queue_move`, `queue_remove`, `queue_clear`, `set_shuffle`, `set_repeat`, `set_favorite`,
+  `pause_after_current` («Pausar al terminar este»), `sleep_timer`, `sleep_timer_extend`.
 - **equalizer**: `get`, `set_enabled`, `set_band` (una barra: banda 0-9, valor -10..10),
   `set_bands` (las diez), `set_preset`.
-- **video**: `get`, `set_scale`, `set_brightness`, `set_orientation`.
-- **library**: `search`, `stats`, `rescan`, `get_sort`, `sort`, `browse`, `favorites`, `lyrics`.
+- **video**: `get`, `set_scale` (también `16_9` y `4_3`), `set_zoom` (1–4), `set_brightness`, `set_orientation`,
+  `history` (vistos, con dónde se quedó cada uno), `resume_position`, `subtitles` y `set_subtitle` (`off`, `track:N`,
+  `file:N`; un archivo de otra carpeta solo lo importa el usuario), `set_swipe_mode` (`seek` o `track`).
+- **library**: `search`, `stats`, `rescan`, `get_sort`, `sort`, `browse`, `favorites`, `lyrics`, `hidden_folders`,
+  `hide_folder` (oculta o muestra una carpeta; no mueve ni borra nada).
+- **Carpeta privada: sin herramienta, a propósito.** Ninguna herramienta lista, abre, desbloquea ni nombra un video
+  privado, ni ve el PIN (que solo se guarda como hash con sal). Las listas lo saltan y, si suena uno, `player_state` y
+  `player_queue` dicen `private: true` con título e id vacíos.
 - **playlist**: `list`, `create`, `add_songs`, `songs`, `remove_songs`, `play`.
 - **metadata**: `get` (canciones y vídeos, con letra), `update` (título, artista, álbum, género, portada desde
   `coverUrl`; en vídeos también descripción, fecha y palabras clave), `update_many` (muchos elementos con una sola

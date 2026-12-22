@@ -7,11 +7,11 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `MainActivity.kt` (138) Volume keys drive Stone's own overlay;
 
 ## app/automation/actions
-- `AutomationHost.kt` (71) What the running app offers to automation.
+- `AutomationHost.kt` (93) What the running app offers to automation.
 - `MetadataBatch.kt` (125) One item of a batch:
 - `MetadataEdits.kt` (177) Tag, lyrics and cover edits made by agents.
 - `StoneAction.kt` (85) How dangerous an action is;
-- `StoneActions.kt` (129) Catalogue of Stone actions, grouped by domain:
+- `StoneActions.kt` (134) Catalogue of Stone actions, grouped by domain:
 - `StoneAgentActions.kt` (41) Tools that help agents help themselves:
 - `StoneAutomation.kt` (153) A CRITICAL action waiting for the user's answer on screen.
 - `StoneBulkActions.kt` (81) Many songs at once:
@@ -19,10 +19,11 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `StoneJobs.kt` (125) Background batches for agents.
 - `StoneLibraryEditActions.kt` (161) Bulk tools:
 - `StoneLookActions.kt` (95) Appearance and settings actions:
-- `StoneMediaActions.kt` (218) Queue, equalizer, video and library-view actions (added in 1.6.7).
+- `StoneMediaActions.kt` (225) Queue, equalizer, video and library-view actions (added in 1.6.7).
 - `StoneMetadataActions.kt` (143) Tags, lyrics and covers of songs and videos:
 - `StoneSettingsActions.kt` (100) Favourites by id, playlist management, audio levels and the remaining Ajustes switches.
 - `StoneSolutions.kt` (104) Dictionary of solutions for agents, like a skill they can look up:
+- `StoneVideoActions.kt` (106) Stone Video 1.0.0 tools:
 
 ## app/automation/activity
 - `ActivityLog.kt` (74) Keeps the agents' activity on the phone, so the last calls and their errors are still there after Stone is closed and an agent can read them with ston
@@ -92,11 +93,16 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `LookImages.kt` (42) Private copies of images chosen in Personalizado (background, avatar, shortcut icon).
 - `PlaybackDataStore.kt` (52) Optional extracted cover used to rebuild system media artwork after restart.
 - `StoneDatabase.kt` (91) Versioned source of truth for user-created Stone data.
-- `StoneSettings.kt` (146) Last custom duration chosen in the sleep timer (minutes).
+- `StoneSettings.kt` (149) Last custom duration chosen in the sleep timer (minutes).
+
+## app/data/video
+- `SubtitleFinder.kt` (97) Finds subtitle files next to a video by name («Peli.mp4» → «Peli.srt», «Peli.es.vtt»), without new permissions:
+- `VideoMemoryStore.kt` (77) A subtitle file the user linked to a video (picked with the system picker or found next to it).
+- `VideoPrivacyStore.kt` (95) Which videos are in the private folder and which folders the user hid.
 
 ## app/feature/library
 - `LibraryOrdering.kt` (35)
-- `LibraryScreen.kt` (220)
+- `LibraryScreen.kt` (223) Every indexed file, private and hidden-folder ones included (only for Carpeta privada / Carpetas visibles).
 - `LibraryViewModel.kt` (191) What the library screen shows.
 - `LibraryViewState.kt` (13) Library order shared by the sort sheet and automation (MCP mode), so both stay in sync.
 - `QuickActions.kt` (28) Single source of truth for home shortcuts.
@@ -111,7 +117,7 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `LibraryLayoutFrame.kt` (27) One content call site keeps the library alive when its surrounding layout changes.
 - `LibrarySearch.kt` (44)
 - `LibrarySelection.kt` (85) "N seleccionado" header with back and select-all, shown after a long press.
-- `LibrarySheets.kt` (59)
+- `LibrarySheets.kt` (75)
 - `LibrarySongRow.kt` (71)
 - `LibraryTabs.kt` (73) Stone Video:
 - `RecentlyDeletedSheet.kt` (116) Trash:
@@ -119,7 +125,9 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `SongGridCard.kt` (34) Song card of the "Grande" layout:
 
 ## app/feature/library/video
+- `HiddenFoldersSheet.kt` (54) Ajustes › Carpetas visibles:
 - `VideoGridCard.kt` (208)
+- `VideoHistorySheet.kt` (71) Ajustes › Historial de videos:
 - `VideoLibraryContent.kt` (135)
 - `VideoLibraryLayout.kt` (16) Presentation used by the portrait video library.
 - `VideoSelection.kt` (60) Long-press selection for video grids/lists (Videos, Shorts, Movies).
@@ -153,7 +161,7 @@ si es grande, busca con grep la función antes de leerlo entero.
 ## app/feature/player/sheets
 - `PlayerSheetsHost.kt` (90) Shared by the full player and the home dock;
 - `PlayerSheetsState.kt` (37) Item whose shared options menu is open;
-- `PlayerToolsSheets.kt` (355) Song currently played as audio only;
+- `PlayerToolsSheets.kt` (366) Song currently played as audio only;
 - `QueueSheet.kt` (243) Outlined "LETRAS" label in front of the subtitle of songs that have lyrics.
 - `RecommendationsSheet.kt` (80) Songs to play after [current]:
 
@@ -161,7 +169,7 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `AudioTagEditorSheet.kt` (160) "Editar etiquetas":
 - `MediaWriteGate.kt` (35) Runs a write action on a media file, first asking Android for write consent when the file comes from the device-wide MediaStore index (Android 11+).
 - `TagEditorParts.kt` (107) Full-screen editor frame:
-- `TagSuggestDialog.kt` (92) Results of "Completar etiquetas":
+- `TagSuggestDialog.kt` (93) Results of "Completar etiquetas":
 - `VideoTagEditorSheet.kt` (162) "Editar información de video":
 
 ## app/feature/player/video
@@ -170,21 +178,29 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `PortraitVideoChrome.kt` (121) Portrait video controls:
 - `VideoControlPreferences.kt` (83) Secondary actions that can be shown below a video preview or player.
 - `VideoControlRow.kt` (114) Renders the user-configurable secondary video actions in their saved order.
-- `VideoGestures.kt` (222) Handles vertical brightness/volume adjustments and horizontal track changes.
-- `VideoOptionsSheet.kt` (198) Video ⋮ menu.
-- `VideoPlayers.kt` (129) Controls stay visible;
-- `VideoPreferences.kt` (67) How the video is fitted inside its available bounds.
+- `VideoGestureDetector.kt` (112) What the picture does with each kind of touch;
+- `VideoGestureIndicators.kt` (100) Brightness/volume:
+- `VideoGestures.kt` (147) Live horizontal seek:
+- `VideoOptionsSheet.kt` (223) Video ⋮ menu.
+- `VideoPlayers.kt` (131) Controls stay visible;
+- `VideoPreferences.kt` (81) How the video is fitted inside its available bounds.
 - `VideoSidePanels.kt` (144) ⋮ menu of the landscape video:
+- `VideoSubtitlePicker.kt` (85) Subtitles of the video that is playing:
 - `VideoTimeline.kt` (142) A bounded, YouTube-like preview strip.
+- `VideoViewState.kt` (26) What a horizontal swipe on the picture does.
+
+## app/feature/privatefolder
+- `PrivateFolderDialogs.kt` (82) Create a PIN (typed twice) or unlock with it.
+- `PrivateFolderSheet.kt` (79) Ajustes › Carpeta privada.
 
 ## app/feature/settings
 - `HubIpcSettings.kt` (99) Ajustes › «Conexión IPC con Gateway Hub» (FAMILIA.md §3):
 - `LegalScreens.kt` (59) Where "Calificarnos" sends people until Stone is on Google Play.
 - `LibraryScanSettings.kt` (62) Whole-device scanning (MediaStore + permission) and automatic rescans on open.
 - `NotificationSettings.kt` (109) Ajustes › Notificaciones, in one place:
-- `SettingsMiscDetails.kt` (74)
+- `SettingsMiscDetails.kt` (94)
 - `SettingsParts.kt` (42)
-- `SettingsScreens.kt` (227) Languages Stone ships complete translations for (names in their own language).
+- `SettingsScreens.kt` (233) Languages Stone ships complete translations for (names in their own language).
 - `SettingsShortcutsDetail.kt` (178) A tap moves once;
 - `SystemDiagnosticsDetail.kt` (226)
 - `VideoControlSettings.kt` (80)
@@ -207,7 +223,7 @@ si es grande, busca con grep la función antes de leerlo entero.
 
 ## app/playback
 - `ExternalOpen.kt` (37) «Abrir con Stone» from another app (Luma, a file manager):
-- `StonePlaybackService.kt` (497) Sole owner of playback;
+- `StonePlaybackService.kt` (500) Sole owner of playback;
 - `StoneWidgetProvider.kt` (109) Home-screen player (4×2):
 
 ## app/playback/audio
@@ -218,11 +234,13 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `PlaybackVolumeBoost.kt` (164) A percentage above 100 maps to a logarithmic gain;
 
 ## app/playback/control
-- `PlaybackViewModel.kt` (707) [gain] is a software attenuation applied on top of Android's volume.
+- `PlaybackViewModel.kt` (725) [gain] is a software attenuation applied on top of Android's volume.
 - `RequestedItemGuard.kt` (26) Keeps the song the user just tapped as the current one while the player loads the new list.
 - `StoneEcoEngine.kt` (132) Lightweight playback policy.
+- `SubtitleControl.kt` (66) One entry of the subtitle list:
 - `SystemArtworkOverlay.kt` (108) Builds the artwork sent to Android's media controls without changing the artwork embedded in, or next to, the user's media file.
 - `TrackTransitions.kt` (120) Song-to-song transitions on Stone's single player (no second decoder):
+- `VideoSession.kt` (162) Stone Video's per-video layer on the shared player:
 
 ## app/playback/diagnostics
 - `AudioDiagnostics.kt` (213) Read-only audio tracing used while investigating volume changes.
@@ -230,8 +248,8 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `PerformanceDiagnostics.kt` (88) /proc exposes this count without allocating a stack trace for every thread.
 
 ## app/ui
-- `AutomationBridge.kt` (161) Registers the running UI as the automation host (so agents use the same view models as the buttons) and shows the confirmation dialog for actions that
-- `StoneApp.kt` (452) Mini player button:
+- `AutomationBridge.kt` (198) Registers the running UI as the automation host (so agents use the same view models as the buttons) and shows the confirmation dialog for actions that
+- `StoneApp.kt` (466) Mini player button:
 
 ## app/ui/components
 - `BurstHeart.kt` (133) Un corazoncito del estallido:
@@ -252,13 +270,18 @@ si es grande, busca con grep la función antes de leerlo entero.
 - `LauncherIcon.kt` (78) Stone's mascots.
 - `StoneBackdrop.kt` (64) Theme backdrop:
 - `StoneLook.kt` (140) Accent colour that replaces Stone's gold everywhere (lines, highlights, active icons).
-- `StoneTheme.kt` (106) Accent ("dorado" by default);
+- `StoneTheme.kt` (105) Accent ("dorado" by default);
 
 ## core/
 - `HomeLayout.kt` (39) Pure window policy:
 - `HubSession.kt` (62) The signed IPC session with Arka (FAMILIA.md §3).
+- `LibraryVisibility.kt` (16) What the library (and therefore Arka) may see:
 - `LyricTimeline.kt` (33) Where playback is inside the lyrics:
 - `Lyrics.kt` (106) One word of an enhanced LRC line (`<mm:ss.xx>word`);
+- `PinHash.kt` (54) The private folder's PIN is never stored:
 - `RefreshPolicy.kt` (21) Event-triggered only.
 - `Song.kt` (31) Optional artwork extracted from a Stone package.
+- `SubtitleFiles.kt` (48) External subtitle files next to a video:
+- `VideoGestureMath.kt` (109) Pure maths of Stone Video's gestures on the picture (no Compose), with tests.
 - `VideoKind.kt` (38) Pure rules that sort videos into Stone Video's tabs (Shorts, MV).
+- `VideoResume.kt` (51) Stone Video's own rule for «seguir donde lo dejaste», per video.

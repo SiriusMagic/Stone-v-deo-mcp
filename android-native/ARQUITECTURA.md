@@ -18,16 +18,19 @@ app/…/nativeapp/
 │   │   └── video/       Cuadrículas y selección de videos
 │   ├── player/          Reproductor (pantalla, mini reproductor, controles)
 │   │   ├── lyrics/ · sheets/ · tags/ · video/
+│   ├── privatefolder/   Carpeta privada (PIN, lista, mover/sacar; sin herramienta MCP a propósito)
 │   ├── settings/        Ajustes
 │   │   ├── api/ · look/ · feedback/
 │   └── onboarding/
 ├── playback/            Reproducción (sin interfaz)
 │   ├── StonePlaybackService.kt · StoneWidgetProvider.kt   ⚠ componentes de Android
-│   ├── control/         ViewModel, transiciones, motor Eco, portada del sistema
+│   ├── control/         ViewModel, transiciones, motor Eco, portada del sistema, VideoSession (reanudar,
+│   │                    subtítulos, «Pausar al terminar este»), SubtitleControl
 │   ├── audio/           Volumen, ecualizador, género
 │   └── diagnostics/
 ├── data/
 │   ├── persistence/     Base de datos y ajustes
+│   ├── video/           Historial y reanudar por video, subtítulos vinculados, carpeta privada y carpetas visibles
 │   └── library/
 │       ├── NotificationAlarmReceiver.kt                    ⚠ componente de Android
 │       ├── scan/ · user/ · tags/ · lyrics/ · artwork/ · web/ · notifications/
