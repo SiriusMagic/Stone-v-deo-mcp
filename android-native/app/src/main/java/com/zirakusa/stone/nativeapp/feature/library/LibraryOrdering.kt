@@ -9,13 +9,20 @@ import java.text.Collator
 @Composable internal fun rememberLibrarySongs(state: LibraryState, query: String,
     sort: LibrarySort, descending: Boolean): List<Song> =
     remember(state.songs, state.playCounts, query, sort, descending) {
+        orderLibrarySongs(state.songs, state.playCounts, query, sort, descending)
+    }
+
+/** The library list as shown: filtered by [query] and ordered by [sort] ([descending] reverses it). */
+internal fun orderLibrarySongs(songs: List<Song>, playCounts: Map<String, Int>, query: String,
+    sort: LibrarySort, descending: Boolean): List<Song> {
         val collator = Collator.getInstance()
-        val filtered = state.songs.filter { it.matches(query) }
+        val filtered = songs.filter { it.matches(query) }
         val ordered = when (sort) {
             LibrarySort.Duration -> filtered.sortedBy { it.durationMs }
             LibrarySort.Size -> filtered.sortedBy { it.size }
+            LibrarySort.DateAdded -> filtered.sortedByDescending { it.addedOrModifiedMs }
             LibrarySort.MostPlayed -> filtered.sortedWith(
-                compareByDescending<Song> { state.playCounts[it.id] ?: 0 }.thenBy { it.title.lowercase() })
+                compareByDescending<Song> { playCounts[it.id] ?: 0 }.thenBy { it.title.lowercase() })
             LibrarySort.Lyrics -> filtered.sortedWith { first, second ->
                 fun Song.hasLyrics() = com.zirakusa.stone.nativeapp.data.library.lyrics.LyricsIndex.has(this)
                 val order = second.hasLyrics().compareTo(first.hasLyrics())
@@ -30,5 +37,5 @@ import java.text.Collator
                 collator.compare(key(a), key(b))
             }
         }
-        if (descending) ordered.reversed() else ordered
+        return if (descending) ordered.reversed() else ordered
     }

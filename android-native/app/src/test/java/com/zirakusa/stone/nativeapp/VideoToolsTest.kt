@@ -40,6 +40,8 @@ class VideoToolsTest {
     private var swipe = "seek"
     private var subtitle = "off"
     private var hidden = setOf<String>()
+    private var audio = "track:1"
+    private var sort = "title" to false
 
     @Before fun start() {
         StoneAutomation.host = object : AutomationHost {
@@ -81,6 +83,14 @@ class VideoToolsTest {
             override fun subtitleChoices() = listOf(SubtitleChoice("off", "off", "off", subtitle == "off"),
                 SubtitleChoice("track:1", "Español", "track", subtitle == "track:1"),
                 SubtitleChoice("file:1", "Película.srt", "file", subtitle == "file:1"))
+            override fun audioTrackChoices() = listOf(SubtitleChoice("track:1", "Español", "track", audio == "track:1"),
+                SubtitleChoice("track:2", "English", "track", audio == "track:2"))
+            override fun selectAudioTrack(key: String): Boolean {
+                if (audioTrackChoices().none { it.key == key }) return false
+                audio = key; return true
+            }
+            override val librarySort get() = sort
+            override fun sortLibrary(key: String, descending: Boolean) { sort = key to descending }
             override fun selectSubtitle(key: String): Boolean {
                 if (subtitleChoices().none { it.key == key }) return false
                 subtitle = key; return true
@@ -112,7 +122,8 @@ class VideoToolsTest {
         val names = (0 until tools.length()).map { tools.getJSONObject(it).getString("name") }
         assertTrue(names.containsAll(listOf("video_history", "video_resume_position", "player_seek_by",
             "player_pause_after_current", "video_set_zoom", "video_subtitles", "video_set_subtitle",
-            "library_hidden_folders", "library_hide_folder", "video_set_swipe_mode")))
+            "library_hidden_folders", "library_hide_folder", "video_set_swipe_mode", "video_audio_tracks",
+            "video_set_audio_track")))
         assertTrue("no tool for the private folder or its PIN", names.none { "private" in it || "pin" in it.split('_') })
     }
 
@@ -165,5 +176,16 @@ class VideoToolsTest {
         val folders = data("library_hidden_folders").getJSONArray("folders")
         assertTrue(folders.getJSONObject(1).getBoolean("hidden"))
         assertTrue(call("library_hide_folder", JSONObject().put("folder", "Nope").put("hidden", true)).getBoolean("isError"))
+    }
+
+    @Test fun audioTrackAndSortByDateAdded() {
+        assertTrue("a private video's tracks are not listed", call("video_audio_tracks").getBoolean("isError"))
+        playing = film.id
+        val tracks = data("video_audio_tracks").getJSONArray("tracks")
+        assertEquals("English", tracks.getJSONObject(1).getString("label"))
+        data("video_set_audio_track", JSONObject().put("key", "track:2")); assertEquals("track:2", audio)
+        assertTrue(call("video_set_audio_track", JSONObject().put("key", "track:9")).getBoolean("isError"))
+        data("library_sort", JSONObject().put("by", "date_added")); assertEquals("date_added" to false, sort)
+        assertTrue(call("library_sort", JSONObject().put("by", "nope")).getBoolean("isError"))
     }
 }

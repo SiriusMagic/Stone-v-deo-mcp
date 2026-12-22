@@ -18,7 +18,9 @@ import com.zirakusa.stone.core.Song
 
 enum class LibrarySort(val label: Int) { Title(R.string.sort_title), Artist(R.string.artists),
     Album(R.string.albums), Duration(R.string.sort_duration), Size(R.string.sort_size),
-    MostPlayed(R.string.sort_most_played), Lyrics(R.string.sort_lyrics) }
+    MostPlayed(R.string.sort_most_played), Lyrics(R.string.sort_lyrics),
+    /** Newest first: when Android indexed the file (the file date for chosen folders). */
+    DateAdded(R.string.sort_date_added) }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun LibrarySheets(sheet: String?, sort: LibrarySort, descending: Boolean,

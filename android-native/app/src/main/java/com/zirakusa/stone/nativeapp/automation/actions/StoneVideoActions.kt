@@ -80,6 +80,21 @@ internal object StoneVideoActions {
                 throw ActionException("No subtitle '${args.getString("key")}'. Use video_subtitles.", "NOT_FOUND")
             ok("Subtitles ${args.getString("key")}")
         },
+        StoneAction("video.audio_tracks", "Audio tracks of the video that is playing (languages, commentary…): key " +
+            "track:N, label and which one is selected.", ActionRisk.READ) {
+            if (host().isPrivate(host().playback.currentId) || host().playback.currentId.isBlank())
+                throw ActionException("No video is playing.")
+            JSONObject().put("tracks", JSONArray(host().audioTrackChoices().map {
+                JSONObject().put("key", it.key).put("label", it.label).put("selected", it.selected) }))
+        },
+        StoneAction("video.set_audio_track", "Choose the audio track of the video that is playing.", ActionRisk.REVERSIBLE,
+            listOf(ActionParam("key", "string", "'track:N' from video_audio_tracks.", true))) { args ->
+            if (host().isPrivate(host().playback.currentId) || host().playback.currentId.isBlank())
+                throw ActionException("No video is playing.")
+            if (!host().selectAudioTrack(args.getString("key")))
+                throw ActionException("No audio track '${args.getString("key")}'. Use video_audio_tracks.", "NOT_FOUND")
+            ok("Audio ${args.getString("key")}")
+        },
         StoneAction("library.hidden_folders", "Video folders and whether each one is hidden from the library (hidden folders " +
             "are skipped by every other tool; the files stay on the phone).", ActionRisk.READ) {
             val hidden = host().hiddenFolders

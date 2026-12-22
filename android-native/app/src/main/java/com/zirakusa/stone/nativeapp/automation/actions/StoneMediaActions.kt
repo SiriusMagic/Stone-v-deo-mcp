@@ -32,7 +32,7 @@ internal object StoneMediaActions {
         "jazz" to ("Jazz" to listOf(3, 3, 2, 0, -1, -1, 0, 2, 3, 4)),
         "classical" to ("Clásico" to listOf(0, 1, -2, 0, -1, 0, 2, -2, -2, 3)),
         "latin" to ("Latín" to listOf(1, 3, 2, 0, 0, -1, 0, -1, 0, 3)))
-    private val sortKeys = listOf("title", "artist", "album", "duration", "size", "mostplayed", "lyrics")
+    private val sortKeys = listOf("title", "artist", "album", "duration", "size", "mostplayed", "lyrics", "date_added")
     private val repeatModes = listOf("off", "one", "all")
     private val videoScales = listOf("auto", "fit", "zoom", "fill", "16_9", "4_3")
 
@@ -172,7 +172,8 @@ internal object StoneMediaActions {
             val (key, descending) = host().librarySort
             JSONObject().put("by", key).put("descending", descending).put("keys", JSONArray(sortKeys))
         },
-        StoneAction("library.sort", "Order the song list shown in Stone.", ActionRisk.REVERSIBLE, listOf(
+        StoneAction("library.sort", "Order the song and video lists shown in Stone. date_added puts the newest " +
+            "files first (when Android indexed them).", ActionRisk.REVERSIBLE, listOf(
             ActionParam("by", "string", "Sort key.", true, sortKeys),
             ActionParam("descending", "boolean", "true reverses the order (default false)."))) { args ->
             host().sortLibrary(args.getString("by"), args.optBoolean("descending", false)); ok("Library sorted by ${args.getString("by")}")

@@ -19,7 +19,11 @@ data class Song(
     /** Picture size as shown (rotation already applied); 0 when unknown or not a video. */
     val width: Int = 0,
     val height: Int = 0,
+    /** When Android first indexed the file (MediaStore DATE_ADDED); 0 when unknown (chosen folders). */
+    val addedMs: Long = 0L,
 ) {
+    /** «Fecha de añadido» for sorting: the indexed date, or the file date when Android gives none. */
+    val addedOrModifiedMs: Long get() = if (addedMs > 0) addedMs else modifiedMs
     val id: String get() = "local:$uri"
     val artworkSource: String get() = artworkUri.ifBlank { uri }
     fun matches(query: String) = listOf(title, artist, album, folder, genre).any {

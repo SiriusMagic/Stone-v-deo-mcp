@@ -89,4 +89,7 @@ interface AutomationHost {
     /** Subtitles of the video that is playing (off, embedded tracks, files next to it). */
     fun subtitleChoices(): List<SubtitleChoice> = emptyList()
     fun selectSubtitle(key: String): Boolean = false
+    /** Audio tracks of the video that is playing. */
+    fun audioTrackChoices(): List<SubtitleChoice> = emptyList()
+    fun selectAudioTrack(key: String): Boolean = false
 }

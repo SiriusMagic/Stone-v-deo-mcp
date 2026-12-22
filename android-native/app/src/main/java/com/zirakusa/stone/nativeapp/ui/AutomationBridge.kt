@@ -39,6 +39,7 @@ import com.zirakusa.stone.nativeapp.data.video.VideoPrivacyStore
 import com.zirakusa.stone.nativeapp.feature.player.video.SwipeMode
 import com.zirakusa.stone.nativeapp.feature.player.video.VideoViewState
 import com.zirakusa.stone.nativeapp.playback.control.SubtitleControl
+import com.zirakusa.stone.nativeapp.playback.control.AudioTrackControl
 import androidx.compose.runtime.remember
 
 /**
@@ -91,7 +92,8 @@ import androidx.compose.runtime.remember
             override fun extendSleepTimer(minutes: Int) = playback.extendSleepTimer(minutes)
             override fun setLauncherIcon(key: String) = LauncherIcon.apply(context, LauncherIcon.from(key))
             override val favoriteIds get() = currentLibrary.favoriteIds
-            override val librarySort get() = LibraryViewState.sort.name.lowercase() to LibraryViewState.descending
+            override val librarySort get() = (if (LibraryViewState.sort == LibrarySort.DateAdded) "date_added"
+                else LibraryViewState.sort.name.lowercase()) to LibraryViewState.descending
             override val videoScale get() = currentVideoScale
             override fun setShuffle(enabled: Boolean) = playback.setShuffle(enabled)
             override fun setRepeat(mode: Int) = playback.setRepeat(mode)
@@ -106,7 +108,8 @@ import androidx.compose.runtime.remember
             override fun setEqualizerByGenre(enabled: Boolean) = playback.setEqualizerByGenre(enabled)
             override fun removeFromPlaylist(playlistId: String, song: Song) = library.removeFromPlaylist(playlistId, song)
             override fun sortLibrary(key: String, descending: Boolean) {
-                LibrarySort.entries.firstOrNull { it.name.equals(key, ignoreCase = true) }?.let { LibraryViewState.sort = it }
+                LibrarySort.entries.firstOrNull { it.name.equals(key.replace("_", ""), ignoreCase = true) }
+                    ?.let { LibraryViewState.sort = it }
                 LibraryViewState.descending = descending
             }
             override fun setVideoScale(key: String) = setVideoScale(key)
@@ -146,6 +149,8 @@ import androidx.compose.runtime.remember
             }
             override fun subtitleChoices() = SubtitleControl.choices(playback.player(), playback.video.subtitleFiles.value,
                 playback.video.linkedSubtitle(currentPlayback.currentId))
+            override fun audioTrackChoices() = AudioTrackControl.choices(playback.player())
+            override fun selectAudioTrack(key: String) = AudioTrackControl.select(playback.player(), key)
             override fun selectSubtitle(key: String): Boolean {
                 val id = currentPlayback.currentId
                 if (key == "off" && playback.video.linkedSubtitle(id) != null) playback.video.linkSubtitle(id, null)
