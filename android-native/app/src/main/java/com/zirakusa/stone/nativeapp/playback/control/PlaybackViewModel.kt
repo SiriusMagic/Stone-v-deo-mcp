@@ -110,6 +110,8 @@ data class PlaybackState(val ready: Boolean = false, val title: String = "", val
 class PlaybackViewModel(application: Application) : AndroidViewModel(application) {
     private data class ArtworkSource(val uri: String, val modifiedMs: Long)
 
+    /** Videos in the private folder: the notification, lock screen and widget only ever see «Video privado». */
+    private var privateIds: Set<String> = emptySet()
     private val mutable = MutableStateFlow(PlaybackState())
     val state = mutable.asStateFlow()
     private var controller: MediaController? = null
@@ -161,6 +163,7 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
         override fun onEvents(player: Player, events: Player.Events) = publish()
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             video.onTransition(mediaItem, reason)
+            if (mediaItem?.mediaId !in privateIds) dropPrivateItems(keepCurrent = true)
             followGenre(mediaItem)
             publish()
             requestSystemArtwork()
@@ -193,6 +196,8 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
                 state = diagnosticState(controller))
         }
         override fun onPlaybackStateChanged(playbackState: Int) {
+            if (playbackState == Player.STATE_ENDED && controller?.currentMediaItem?.mediaId in privateIds)
+                dropPrivateItems(keepCurrent = false)
             AudioDiagnostics.log(getApplication(), "MediaController.onPlaybackStateChanged($playbackState)",
                 state = diagnosticState(controller))
         }
@@ -222,6 +227,11 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
     }
 
     init {
+        viewModelScope.launch {
+            com.zirakusa.stone.nativeapp.data.video.VideoPrivacyStore.get(application).state.collect {
+                onPrivateIdsChanged(it.privateIds)
+            }
+        }
         viewModelScope.launch {
             StonePlaybackService.volumeUi.collect { volume ->
                 if (volume.revision > 0) {
@@ -589,6 +599,42 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
             player.removeMediaItem(index)
         systemArtworkSources.remove(id)
     }
+    // ---- Carpeta privada ----
+
+    private fun privateMetadata(): MediaMetadata = PrivatePlayback.metadata(
+        getApplication<Application>().getString(com.zirakusa.stone.nativeapp.R.string.private_video_title))
+
+    /**
+     * Called whenever the private folder changes: items that just became private get neutral metadata (no title,
+     * no artwork) in place, without stopping playback.
+     */
+    fun onPrivateIdsChanged(ids: Set<String>) {
+        val added = ids - privateIds
+        privateIds = ids
+        val player = controller ?: return
+        if (added.isEmpty()) return
+        for (index in 0 until player.mediaItemCount) {
+            val item = player.getMediaItemAt(index)
+            if (item.mediaId in added) {
+                systemArtworkSources.remove(item.mediaId)
+                player.replaceMediaItem(index, item.buildUpon().setMediaMetadata(privateMetadata()).build())
+            }
+        }
+        publish(); persist()
+    }
+
+    /** Leaving private playback (another video starts, or the private one ends): private items leave the queue. */
+    private fun dropPrivateItems(keepCurrent: Boolean) {
+        val player = controller ?: return
+        if (privateIds.isEmpty()) return
+        val current = player.currentMediaItemIndex
+        val doomed = PrivatePlayback.indicesToDrop(queueIds(player), privateIds, if (keepCurrent) current else -1)
+        if (doomed.isEmpty()) return
+        doomed.forEach(player::removeMediaItem)
+        originalQueueIds = queueIds(player)
+        publish(); persist()
+    }
+
     fun progress(): Pair<Long, Long> = controller?.let {
         it.currentPosition.coerceAtLeast(0) to it.duration.coerceAtLeast(0)
     } ?: (0L to 0L)
@@ -603,7 +649,14 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
             data.saveQueue(SavedPlayback(emptyList(), 0, 0L, false, Player.REPEAT_MODE_OFF))
             return
         }
-        data.saveQueue(SavedPlayback(List(player.mediaItemCount) { index ->
+        // Private videos are never written to the saved queue.
+        val kept = (0 until player.mediaItemCount).filter { player.getMediaItemAt(it).mediaId !in privateIds }
+        if (kept.isEmpty()) {
+            data.saveQueue(SavedPlayback(emptyList(), 0, 0L, false, Player.REPEAT_MODE_OFF))
+            return
+        }
+        val savedIndex = kept.indexOf(player.currentMediaItemIndex)
+        data.saveQueue(SavedPlayback(kept.map { index ->
             val item = player.getMediaItemAt(index); val metadata = item.mediaMetadata
             val mediaUri = item.localConfiguration?.uri?.toString().orEmpty()
             val artwork = systemArtworkSources[item.mediaId]
@@ -612,7 +665,7 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
                 metadata.title?.toString().orEmpty(), metadata.artist?.toString().orEmpty(),
                 metadata.albumTitle?.toString().orEmpty(), artwork?.uri.orEmpty(),
                 artwork?.modifiedMs ?: 0L)
-        }, player.currentMediaItemIndex, player.currentPosition.coerceAtLeast(0),
+        }, savedIndex.coerceAtLeast(0), if (savedIndex >= 0) player.currentPosition.coerceAtLeast(0) else 0L,
             manualShuffle || player.shuffleModeEnabled, player.repeatMode))
     }
 
@@ -649,6 +702,8 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
     }
 
     private fun mediaItem(song: Song): MediaItem {
+        if (song.id in privateIds) return video.attach(MediaItem.Builder().setMediaId(song.id).setUri(song.uri)
+            .setMediaMetadata(privateMetadata()), song).build()
         val metadata = MediaMetadata.Builder().setTitle(song.title).setArtist(song.artist)
             .setAlbumTitle(song.album)
         // An extracted cover is a safe fallback while the derived watermark is
@@ -676,7 +731,7 @@ class PlaybackViewModel(application: Application) : AndroidViewModel(application
         val player = controller ?: return
         if (index !in 0 until player.mediaItemCount) return
         val item = player.getMediaItemAt(index)
-        if (item.mediaMetadata.artworkData != null) return
+        if (item.mediaMetadata.artworkData != null || item.mediaId in privateIds) return
         val source = systemArtworkSources[item.mediaId]
             ?: ArtworkSource(item.localConfiguration?.uri?.toString().orEmpty(), 0L)
         if (source.uri.isBlank()) return

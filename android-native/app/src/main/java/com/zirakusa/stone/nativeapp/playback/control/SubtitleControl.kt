@@ -27,7 +27,7 @@ object SubtitleControl {
                 embedded += SubtitleChoice("track:$position", label, "track", !disabled && group.isTrackSelected(index))
             }
         }
-        val found = files.mapIndexed { index, link -> SubtitleChoice("file:${index + 1}", link.name, "file", linked?.uri == link.uri) }
+        val found = files.mapIndexed { index, link -> SubtitleChoice("file:${index + 1}", link.name, "file", linked?.name == link.name) }
         val off = SubtitleChoice("off", "off", "off", embedded.none { it.selected })
         return listOf(off) + embedded + found
     }
@@ -61,5 +61,43 @@ object SubtitleControl {
             else -> return false
         }
         return true
+    }
+}
+
+/** Audio tracks of the video that is playing («track:N»), for the ⋮ menu's list and Arka (video_audio_tracks). */
+object AudioTrackControl {
+    fun choices(player: Player?): List<SubtitleChoice> {
+        val result = mutableListOf<SubtitleChoice>()
+        var position = 0
+        player?.currentTracks?.groups?.filter { it.type == C.TRACK_TYPE_AUDIO }?.forEach { group ->
+            for (index in 0 until group.length) {
+                position++
+                if (!group.isTrackSupported(index)) continue
+                val format = group.getTrackFormat(index)
+                val language = format.language?.takeIf { it.isNotBlank() && it != "und" }
+                val label = format.label ?: language?.let { java.util.Locale.forLanguageTag(it).displayLanguage.ifBlank { it } }
+                    ?: "Pista $position"
+                result += SubtitleChoice("track:$position", label, "track", group.isTrackSelected(index))
+            }
+        }
+        return result
+    }
+
+    fun select(player: Player?, key: String): Boolean {
+        val p = player ?: return false
+        val wanted = key.removePrefix("track:").toIntOrNull() ?: return false
+        var position = 0
+        p.currentTracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO }.forEach { group ->
+            for (index in 0 until group.length) {
+                position++
+                if (position == wanted && group.isTrackSupported(index)) {
+                    p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+                        .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
+                        .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, index)).build()
+                    return true
+                }
+            }
+        }
+        return false
     }
 }

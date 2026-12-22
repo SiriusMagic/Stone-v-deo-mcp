@@ -66,7 +66,8 @@ import com.zirakusa.stone.nativeapp.ui.system.VolumeOverlay
         com.zirakusa.stone.nativeapp.ui.theme.StoneLook.load(settingsStore)
         com.zirakusa.stone.nativeapp.playback.control.AudioLevels.load(settingsStore)
         com.zirakusa.stone.nativeapp.automation.ipc.HubIpc.load(context.applicationContext)
-        com.zirakusa.stone.nativeapp.automation.activity.ActivityLog.attachOnce(settingsStore)
+        com.zirakusa.stone.nativeapp.automation.activity.ActivityLog.attachOnce(settingsStore) {
+            com.zirakusa.stone.nativeapp.data.video.VideoPrivacyStore.get(context).state.value.privateIds }
         com.zirakusa.stone.nativeapp.ui.theme.LauncherIcon.load(context)
         settingsStore.read()
     }
@@ -99,6 +100,13 @@ import com.zirakusa.stone.nativeapp.ui.system.VolumeOverlay
             val ids = visible.mapTo(HashSet()) { it.id }
             fullState.copy(songs = visible, recentIds = fullState.recentIds.filter { it in ids })
         }
+    }
+    // Marking a video private purges it from the agents' activity log and from the in-memory pictures.
+    LaunchedEffect(privacy.privateIds) {
+        com.zirakusa.stone.nativeapp.automation.activity.ActivityLog.purge(privacy.privateIds)
+        val uris = fullState.songs.filter { it.id in privacy.privateIds }.flatMap { listOf(it.uri, it.artworkSource) }
+        ArtworkLoader.forget(uris)
+        com.zirakusa.stone.nativeapp.playback.control.SystemArtworkOverlay.forget(uris)
     }
     LaunchedEffect(settingsStore) {
         com.zirakusa.stone.nativeapp.feature.player.video.VideoViewState.swipeMode =

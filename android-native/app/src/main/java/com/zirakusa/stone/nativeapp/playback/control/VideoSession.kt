@@ -11,6 +11,7 @@ import com.zirakusa.stone.core.VideoResume
 import com.zirakusa.stone.core.VideoWatch
 import com.zirakusa.stone.nativeapp.data.video.SubtitleFinder
 import com.zirakusa.stone.nativeapp.data.video.SubtitleLink
+import com.zirakusa.stone.nativeapp.data.video.SubtitleImport
 import com.zirakusa.stone.nativeapp.data.video.VideoMemoryStore
 import com.zirakusa.stone.nativeapp.playback.StonePlaybackService
 import kotlinx.coroutines.CoroutineScope
@@ -132,9 +133,24 @@ internal class VideoSession(private val app: Application, private val scope: Cor
         return builder
     }
 
-    /** Links [link] to the video [id] (null unlinks it) and shows it at once if that video is playing. */
-    fun linkSubtitle(id: String, link: SubtitleLink?) {
+    /**
+     * Links [link] to the video [id] (null unlinks it) and shows it at once if that video is playing. The file is first
+     * checked and copied as UTF-8 ([SubtitleImport]); [done] gets null, or the message to show when it failed.
+     */
+    fun linkSubtitle(id: String, link: SubtitleLink?, done: (Int?) -> Unit = {}) {
+        if (link == null) { apply(id, null); done(null); return }
+        scope.launch {
+            when (val result = withContext(Dispatchers.IO) { SubtitleImport.prepare(app, link) }) {
+                is SubtitleImport.Result.Ready -> { apply(id, result.link); done(null) }
+                is SubtitleImport.Result.Failed -> done(result.message)
+            }
+        }
+    }
+
+    private fun apply(id: String, link: SubtitleLink?) {
+        val previous = memory.subtitle(id)
         memory.setSubtitle(id, link)
+        if (previous != null && previous.uri != link?.uri) SubtitleImport.discard(app, previous)
         val p = player() ?: return
         val index = (0 until p.mediaItemCount).firstOrNull { p.getMediaItemAt(it).mediaId == id } ?: return
         val current = index == p.currentMediaItemIndex

@@ -94,7 +94,9 @@ object StoneMcp {
 /** Arka's door, `content://<applicationId>.hublink` (signature permission; [HubIpc] checks it is Arka and the switch is on). */
 class HubLinkProvider : HubIpcProvider() {
     override fun run(context: Context, request: String): String? {
-        ActivityLog.attachOnce(StoneSettingsStore(context.applicationContext))
+        val app = context.applicationContext
+        ActivityLog.attachOnce(StoneSettingsStore(app)) {
+            com.zirakusa.stone.nativeapp.data.video.VideoPrivacyStore.get(app).state.value.privateIds }
         return StoneMcp.answer(request)
     }
 }

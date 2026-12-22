@@ -59,7 +59,8 @@ class StoneWidgetProvider : AppWidgetProvider() {
             val player = StonePlaybackService.currentPlayer()
             val item = player?.currentMediaItem
             scope.launch {
-                val cover = item?.let { media ->
+                // A private video shows no picture: only its neutral «Video privado» title.
+                val cover = item?.takeUnless { com.zirakusa.stone.nativeapp.playback.control.PrivatePlayback.isPrivate(it) }?.let { media ->
                     val source = media.mediaMetadata.artworkUri?.toString() ?: media.localConfiguration?.uri?.toString()
                     source?.let { withContext(Dispatchers.IO) {
                         runCatching { ArtworkLoader.load(app, it, 0L)?.let { bitmap ->

@@ -19,12 +19,33 @@ internal object ActivityLog {
     private var store: StoneSettingsStore? = null
     private var lastSaved = 0L
 
+    const val PRIVATE_DETAIL = "(private video)"
+
+    /** Ids in the private folder: a call that names one is saved without its arguments, and old ones are purged. */
+    @Volatile var privateIds: () -> Set<String> = { emptySet() }
+
     /** From the IPC provider, which may run before the app's screen: loads the saved history once. */
-    @Synchronized fun attachOnce(store: StoneSettingsStore) { if (this.store == null) attach(store) }
+    @Synchronized fun attachOnce(store: StoneSettingsStore, privateIds: () -> Set<String>) {
+        this.privateIds = privateIds
+        if (this.store == null) attach(store)
+    }
 
     @Synchronized fun attach(store: StoneSettingsStore) {
         this.store = store
         StoneAutomation.loadHistory(parse(store.look(KEY, "[]")))
+        purge(privateIds())
+    }
+
+    /** [detail] without any trace of a private video (its id or its address). */
+    fun redact(detail: String, ids: Set<String>): String =
+        if (ids.any { id -> id.isNotBlank() && (id in detail || id.removePrefix("local:").let { it.length > 8 && it in detail }) })
+            PRIVATE_DETAIL else detail
+
+    /** Removes [ids] from the kept activity (memory and phone storage) when videos become private. */
+    fun purge(ids: Set<String>) {
+        if (ids.isEmpty()) return
+        val history = StoneAutomation.redactHistory { redact(it, ids) } ?: return
+        store?.let { target -> runCatching { target.setLook(KEY, serialize(history)) } }
     }
 
     fun recorded(history: List<ActionRecord>, failed: Boolean) {

@@ -36,6 +36,12 @@ object SystemArtworkOverlay {
     @Volatile private var logo: Bitmap? = null
 
     /** Returns a PNG containing the original artwork and Stone's official logo. */
+    /** Drops the derived notification pictures of [uris] (videos that just became private). */
+    fun forget(uris: Collection<String>) {
+        if (uris.isEmpty()) return
+        cache.snapshot().keys.filter { key -> uris.any { key.startsWith("$LOGO_VERSION:$it:") } }.forEach(cache::remove)
+    }
+
     suspend fun load(context: Context, source: String, modified: Long): ByteArray? {
         if (source.isBlank()) return null
         val key = "$LOGO_VERSION:$source:$modified"

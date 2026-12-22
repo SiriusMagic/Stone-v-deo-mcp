@@ -31,6 +31,17 @@ object ArtworkLoader {
     private val slots = Semaphore(2)
     @Volatile private var configured = false
 
+    /**
+     * Drops every picture of [uris] kept in memory (videos that just became private). Stone keeps no thumbnails on
+     * disk: this memory cache is the only copy.
+     */
+    fun forget(uris: Collection<String>) {
+        if (uris.isEmpty()) return
+        fun <V : Any> LruCache<String, V>.drop() = snapshot().keys.filter { key -> uris.any { key.startsWith("$it:") } }
+            .forEach(::remove)
+        cache.drop(); videoCache.drop(); missing.drop()
+    }
+
     /** Keeps visible artwork bounded and lets Android reclaim it under memory pressure. */
     fun configure(context: Context) {
         if (configured) return

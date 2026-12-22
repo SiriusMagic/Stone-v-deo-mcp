@@ -133,7 +133,8 @@ object StoneAutomation {
     }
 
     private fun record(action: StoneAction, status: RecordStatus, detail: String, token: String, code: String, tokenId: String) {
-        val entry = ActionRecord(System.currentTimeMillis(), action.name, status == RecordStatus.OK, detail.take(240),
+        val safe = ActivityLog.redact(detail, ActivityLog.privateIds())
+        val entry = ActionRecord(System.currentTimeMillis(), action.name, status == RecordStatus.OK, safe.take(240),
             status, action.risk, token, code, tokenId)
         val history = mutableHistory.updateAndGet { (listOf(entry) + it).take(HISTORY_SIZE) }
         ActivityLog.recorded(history, status != RecordStatus.OK)
@@ -142,6 +143,13 @@ object StoneAutomation {
     /** Activity saved by [ActivityLog] in a previous run. */
     internal fun loadHistory(saved: List<ActionRecord>) {
         mutableHistory.update { current -> (current + saved).distinct().sortedByDescending { it.timeMs }.take(HISTORY_SIZE) }
+    }
+
+    /** Rewrites the kept details with [redact]; the new history, or null when nothing changed. */
+    internal fun redactHistory(redact: (String) -> String): List<ActionRecord>? {
+        val before = mutableHistory.value
+        val after = mutableHistory.updateAndGet { list -> list.map { it.copy(detail = redact(it.detail)) } }
+        return after.takeIf { it != before }
     }
 
     internal fun requireHost(): AutomationHost =
