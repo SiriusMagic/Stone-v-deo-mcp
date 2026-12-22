@@ -97,3 +97,16 @@ private fun abs(value: Long) = if (value < 0) -value else value
         TextButton(onClick = startOver) { Text(stringResource(R.string.video_start_over), color = StonePalette.Yellow) }
     }
 }
+
+/** Guía de gestos: shown over the first video ever played, until «Entendido». */
+@Composable internal fun GestureGuideCard(modifier: Modifier, onDone: () -> Unit) {
+    Column(modifier.padding(24.dp).widthIn(max = 360.dp).clip(RoundedCornerShape(18.dp))
+        .background(Color(0xE6101010)).clickable(onClick = {}).padding(18.dp)) {
+        Text(stringResource(R.string.video_guide_title), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+        Text(stringResource(R.string.video_guide_body), color = Color.White.copy(alpha = .85f), fontSize = 14.sp,
+            modifier = Modifier.padding(top = 8.dp))
+        TextButton(onClick = onDone, modifier = Modifier.align(Alignment.End)) {
+            Text(stringResource(R.string.video_guide_ok), color = StonePalette.Yellow)
+        }
+    }
+}

@@ -53,7 +53,7 @@ internal enum class VideoPanel { None, Menu, List }
     onScaleToggle: () -> Unit, onTool: (PlayerTool) -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val player = playback.player()
-    var locked by remember { mutableStateOf(false) }
+    var locked by VideoViewState::locked
     var night by rememberSaveableNight()
     var panel by remember { mutableStateOf(VideoPanel.None) }
     var subtitleRevision by remember { mutableIntStateOf(0) }

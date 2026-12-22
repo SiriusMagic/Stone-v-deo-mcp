@@ -5,6 +5,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
@@ -26,6 +27,13 @@ internal class VideoGestureCallbacks(
     val zoomed: () -> Boolean,
     val onTransform: (zoom: Float, panX: Float, panY: Float) -> Unit,
 )
+
+/**
+ * The picture's gestures, or none at all while [locked] (Bloqueo táctil): the touch handler is not even attached,
+ * so taps, swipes, holds and pinches all fall through to nothing.
+ */
+internal fun androidx.compose.ui.Modifier.videoGestures(locked: Boolean, callbacks: VideoGestureCallbacks) =
+    if (locked) this else this.then(androidx.compose.ui.Modifier.pointerInput(callbacks) { detectVideoGestures(callbacks) })
 
 private enum class DragMode { NONE, VERTICAL, HORIZONTAL, PAN, PINCH }
 

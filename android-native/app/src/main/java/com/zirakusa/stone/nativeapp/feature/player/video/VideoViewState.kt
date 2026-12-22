@@ -22,4 +22,6 @@ object VideoViewState {
     /** Pinch zoom and pan; back to 1× on every new video. */
     var zoom by mutableStateOf(VideoZoom.NONE)
     var swipeMode by mutableStateOf(SwipeMode.SEEK)
+    /** Bloqueo táctil of the chrome: while on, no gesture on the picture does anything (only the padlock works). */
+    var locked by mutableStateOf(false)
 }

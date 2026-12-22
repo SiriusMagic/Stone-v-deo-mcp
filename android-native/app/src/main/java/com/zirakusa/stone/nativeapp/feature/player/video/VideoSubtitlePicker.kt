@@ -1,6 +1,5 @@
 package com.zirakusa.stone.nativeapp.feature.player.video
 
-import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -43,10 +42,11 @@ import com.zirakusa.stone.nativeapp.ui.theme.StonePalette
             Toast.makeText(context, R.string.subtitle_not_supported, Toast.LENGTH_SHORT).show()
             return@rememberLauncherForActivityResult
         }
-        runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-        val link = SubtitleLink(uri.toString(), name, mime)
-        playback.video.linkSubtitle(song.id, link)
-        linked.value = link
+        // Read once and copied as UTF-8 into Stone's storage: no lasting permission on the original is kept.
+        playback.video.linkSubtitle(song.id, SubtitleLink(uri.toString(), name, mime)) { error ->
+            if (error != null) Toast.makeText(context, error, Toast.LENGTH_LONG).show()
+            else linked.value = playback.video.linkedSubtitle(song.id)
+        }
         close()
     }
     AlertDialog(onDismissRequest = close, containerColor = StonePalette.Surface,
@@ -64,7 +64,10 @@ import com.zirakusa.stone.nativeapp.ui.theme.StonePalette
                             playback.video.linkSubtitle(song.id, null); linked.value = null
                         }
                         SubtitleControl.select(playback.player(), choice.key, files) { link ->
-                            playback.video.linkSubtitle(song.id, link); linked.value = link
+                            playback.video.linkSubtitle(song.id, link) { error ->
+                                if (error != null) Toast.makeText(context, error, Toast.LENGTH_LONG).show()
+                                else linked.value = playback.video.linkedSubtitle(song.id)
+                            }
                         }
                         close()
                     }) {

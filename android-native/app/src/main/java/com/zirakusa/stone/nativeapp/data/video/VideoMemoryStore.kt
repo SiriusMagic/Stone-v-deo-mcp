@@ -42,6 +42,10 @@ class VideoMemoryStore private constructor(private val database: StoneDatabase) 
         database.putString(HISTORY_KEY, JSONArray(next.map { it.json() }).toString())
     }
 
+    /** Guía de gestos: shown once, over the first video. */
+    fun guideSeen(): Boolean = database.getString(GUIDE_KEY) != null
+    fun markGuideSeen() = database.putString(GUIDE_KEY, "1")
+
     fun subtitle(id: String): SubtitleLink? = runCatching {
         val json = JSONObject(database.getString(SUBTITLE_PREFIX + id) ?: return null)
         SubtitleLink(json.getString("uri"), json.optString("name"), json.getString("mime"))
@@ -65,6 +69,7 @@ class VideoMemoryStore private constructor(private val database: StoneDatabase) 
 
     companion object {
         private const val HISTORY_KEY = "video.history"
+        private const val GUIDE_KEY = "video.gestureGuide"
         private const val SUBTITLE_PREFIX = "video.subtitle."
         @Volatile private var instance: VideoMemoryStore? = null
         fun get(context: Context): VideoMemoryStore = instance ?: synchronized(this) {

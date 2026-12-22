@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntSize
@@ -117,7 +116,12 @@ internal data class StreakBadge(val zone: TapZone, val totalMs: Long, val serial
             },
         )
     }
-    Box(modifier.onSizeChanged { size = it }.pointerInput(callbacks) { detectVideoGestures(callbacks) }) {
+    val locked = VideoViewState.locked
+    // First video ever: a card with the gestures, once.
+    var guide by remember { mutableStateOf(!com.zirakusa.stone.nativeapp.data.video.VideoMemoryStore.get(context).guideSeen()) }
+    DisposableEffect(Unit) { onDispose { VideoViewState.locked = false } }
+    LaunchedEffect(locked) { if (locked && fastHold) { playback.setSpeed(speedBeforeHold); fastHold = false } }
+    Box(modifier.onSizeChanged { size = it }.videoGestures(locked, callbacks)) {
         adjustment?.let { VideoAdjustmentIndicator(it, Modifier.align(Alignment.TopCenter)) }
         seekPreview?.let { SeekPreviewLabel(it, Modifier.align(Alignment.Center)) }
         badge?.let { StreakBadgeLabel(it, Modifier.align(if (it.zone == TapZone.BACK) Alignment.CenterStart else Alignment.CenterEnd)) }
@@ -126,6 +130,9 @@ internal data class StreakBadge(val zone: TapZone, val totalMs: Long, val serial
             VideoViewState.zoom = com.zirakusa.stone.core.VideoZoom.NONE
         }
         if (state.resumedAtMs > 0) ResumeBanner(state.resumedAtMs, Modifier.align(Alignment.BottomCenter), playback::startOver)
+        if (guide && !locked) GestureGuideCard(Modifier.align(Alignment.Center)) {
+            com.zirakusa.stone.nativeapp.data.video.VideoMemoryStore.get(context).markGuideSeen(); guide = false
+        }
     }
 }
 

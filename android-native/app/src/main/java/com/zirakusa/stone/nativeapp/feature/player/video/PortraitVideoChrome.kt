@@ -46,7 +46,7 @@ import com.zirakusa.stone.nativeapp.feature.player.findActivity
     onQueue: () -> Unit, onOptions: () -> Unit, onAudioOnly: () -> Unit, onScaleToggle: () -> Unit,
     onSpeed: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    var locked by remember { mutableStateOf(false) }
+    var locked by VideoViewState::locked
     var night by rememberSaveable { mutableStateOf(false) }
     val activity = remember(context) { context.findActivity() }
     Box(modifier.fillMaxSize()) {
