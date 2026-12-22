@@ -1,3 +1,58 @@
+# Stone Video 1.0.0 (versionCode 17)
+
+> **Hace falta desinstalar una vez.** Esta APK está firmada con otra clave de depuración que la 0.8.4 (el entorno de
+> compilación cambió), así que Android no la deja instalar encima. Desinstala Stone Video 0.8.4 y luego instala la 1.0.0.
+> **Se pierde lo guardado dentro de la app:** listas, favoritos, contadores de reproducción, papelera de Stone Video,
+> ajustes y Personalizado, la carpeta elegida para escanear y el interruptor de Conexión IPC con Gateway Hub (hay que
+> volver a encenderlo). **Tus videos y tu música no se tocan**: siguen en el teléfono y se vuelven a encontrar al escanear.
+
+Entre paréntesis, la frase de ejemplo para Arka y la herramienta MCP de cada función.
+
+- **Seguir donde lo dejaste, por video:** cada video de 1 min o más vuelve a empezar donde se quedó, con el aviso
+  «Seguías en 12:34» y «Desde el inicio». No se recuerda si apenas empezó (menos de 8 s) ni si casi terminó (quedan
+  menos de 25 s, o el 4 % en películas largas). *(«¿Dónde me quedé en la película?» → `video_resume_position`)*
+- **Historial de videos** en Ajustes › Vídeo: lo visto, del más reciente al más antiguo, con fecha, hasta dónde llegó
+  y «Borrar historial» (pide confirmar; no toca los videos). *(«¿Qué videos vi ayer?» → `video_history`)*
+- **Deslizar a los lados para buscar:** arrastra en horizontal y aparece cuánto avanzas y a qué minuto llegas; se aplica
+  al soltar. Una pantalla de ancho recorre la quinta parte del video (mínimo 20 s, máximo 6 min). **Cambiar de video**
+  sigue en los botones ⏮ ⏭ de los controles, y en Ajustes › Vídeo › «Deslizar a los lados» puedes volver a «Cambiar de
+  video». *(«Adelanta dos minutos» → `player_seek_by`; «Que deslizar cambie de video» → `video_set_swipe_mode`)*
+- **Doble toque que suma:** en el 36 % izquierdo retrocede y en el 36 % derecho avanza 10 s; cada toque más en el mismo
+  lado (en menos de 0,75 s) suma otros 10 s y se ve el total («+30 s»). En el centro, pausa o sigue. *(`player_seek_by`)*
+- **Zoom con dos dedos (1× a 4×)** y, ampliado, arrastrar mueve la imagen sin salirse de ella. Un aviso arriba dice el
+  zoom; tocarlo vuelve a 1×. Cada video nuevo empieza en 1×. *(«Haz zoom al doble» → `video_set_zoom`)*
+- **Encuadre 16:9 y 4:3:** marcos fijos, centrados, además de Automático, Original, Llenar y Estirar (en ⋮ y en
+  Ajustes › Vídeo). *(«Pon el video en 4:3» → `video_set_scale` con `16_9` o `4_3`)*
+- **Velocidad de 0,5× a 3,0×** en pasos de 0,1: deslizador y accesos rápidos (0,5 · 0,8 · Normal · 1,2 · 1,5 · 2 · 2,5 ·
+  3). *(«Pon la velocidad a 2,5» → `player_set_speed`)*
+- **«Pausar al terminar este»** en ⋮ › Reproducción: se pausa una vez cuando acaba lo que suena, en vez de pasar al
+  siguiente. *(«Pausa cuando acabe este video» → `player_pause_after_current`)*
+- **Subtítulos de archivo (.srt, .vtt, .ass, .ssa):** ⋮ › Subtítulos lista los de dentro del video, los archivos con el
+  mismo nombre junto a él («Peli.srt», «Peli.es.vtt») y «Importar archivo…» con el selector de Android. El archivo
+  elegido se recuerda para ese video. En Android 13+ Android suele ocultar a las apps los archivos que no son
+  multimedia, así que la búsqueda por nombre puede no encontrar nada: «Importar» siempre funciona.
+  *(«¿Qué subtítulos tiene?» → `video_subtitles`; «Pon los subtítulos del archivo» → `video_set_subtitle`)*
+- **Carpeta privada con PIN** (Ajustes › Biblioteca › Carpeta privada; ⋮ › Mover a carpeta privada): el video sale de
+  la biblioteca, de las listas, del historial y de todo lo que ve Arka, y solo se ve con el PIN (4 a 8 cifras). El PIN
+  no se guarda: solo un hash PBKDF2 con sal; tras 5 fallos hay que esperar (30 s, luego más). **Los archivos se quedan
+  donde están: no se mueven, no se renombran y nada se borra.** No es cifrado: un gestor de archivos los sigue viendo.
+  «Olvidé el PIN» borra el PIN y devuelve los videos a la biblioteca. *Sin herramienta MCP ni intención en Arka, a
+  propósito: un agente nunca lista, abre, desbloquea ni nombra un video privado, ni ve el PIN. Si suena uno,
+  `player_state` y `player_queue` dicen `private: true` sin título ni id.*
+- **Carpetas visibles** (Ajustes › Biblioteca): apaga una carpeta y sus videos salen de la biblioteca (los archivos se
+  quedan). *(«Oculta la carpeta de WhatsApp» → `library_hide_folder`; «¿Qué carpetas tengo ocultas?» →
+  `library_hidden_folders`)*
+- **Diseño propio del reproductor:** el brillo y el volumen se ven en una cápsula horizontal arriba (icono, barra y
+  número) en lugar de una columna alta a un lado; la cabecera del menú ⋮ dice «duración · ancho × alto» y el menú va en
+  tres grupos propios: Imagen y sonido (subtítulos, audio, encuadre, velocidad), Reproducción (modo, pausar al terminar,
+  ventana flotante) y Archivo (información, carpeta privada, borrar). Mantener pulsado muestra «2×». Los toques que
+  empiezan en el borde de la pantalla se dejan al gesto atrás de Android.
+- `stone_help` encuentra las herramientas nuevas por categoría (player, video, library).
+
+**Sin probar en un teléfono real** (solo pruebas automáticas y compilación): los gestos (deslizar, doble toque, zoom y
+movimiento con dos dedos), el zoom sobre la vista del reproductor, «Pausar al terminar este», la búsqueda de
+subtítulos por nombre y que se vean, el aviso de reanudar y las pantallas nuevas.
+
 # Stone Video 0.8.4: estados y errores
 
 - **Biblioteca vacía que dice qué hacer:** Música y Videos explican qué va ahí y traen el botón «Agregar música» /

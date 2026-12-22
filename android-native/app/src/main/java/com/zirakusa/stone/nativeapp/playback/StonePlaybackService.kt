@@ -249,6 +249,7 @@ class StonePlaybackService : MediaSessionService() {
 
         /** The one place that writes the player's volume: mode gain × fades, or 0 when muted. */
         /** «Pausar al terminar este»: the player stops at the end of the item instead of moving on. */
+        @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
         fun setPauseAtEndOfItems(enabled: Boolean) { activePlayer?.pauseAtEndOfMediaItems = enabled }
 
         fun applyPlayerVolume() {
